@@ -9,7 +9,12 @@ import {
 } from './db-postgres.ts';
 
 const CURRENT_DIR = path.dirname(fileURLToPath(import.meta.url));
-export const INIT_SCHEMA_SQL_PATH = path.resolve(CURRENT_DIR, 'sql', '001_init.sql');
+const CANDIDATE_SQL_PATHS = [
+  path.resolve(CURRENT_DIR, 'sql', '001_init.sql'),
+  path.resolve(process.cwd(), 'server', 'sql', '001_init.sql'),
+];
+export const INIT_SCHEMA_SQL_PATH =
+  CANDIDATE_SQL_PATHS.find((p) => fs.existsSync(p)) ?? CANDIDATE_SQL_PATHS[1];
 
 export interface SchemaMigrationResult {
   sqlFile: string;
@@ -112,7 +117,11 @@ export async function ensurePostgresSchemaOnStartup(): Promise<{
 function isDirectCliExecution(): boolean {
   const entry = process.argv[1];
   if (!entry) return false;
-  return path.resolve(entry) === fileURLToPath(import.meta.url);
+  const currentFile = fileURLToPath(import.meta.url);
+  return (
+    path.resolve(entry) === currentFile &&
+    path.basename(currentFile).startsWith('migrate-postgres')
+  );
 }
 
 if (isDirectCliExecution()) {
