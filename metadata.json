@@ -1,0 +1,6 @@
+{
+  "name": "TAPNEXX",
+  "description": "Multi-business NFC & QR review assistance platform powered by TAPNEXX and Gemini AI. One Tap. Endless Possibilities.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
