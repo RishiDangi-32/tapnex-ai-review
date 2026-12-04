@@ -502,6 +502,68 @@ export function validateGoogleReviewUrl(rawUrl: string): {
   return { valid: true, normalized: parsed.toString() };
 }
 
+/** Returns true if the URL opens the Google Review dialog directly rather than a general Maps listing. */
+export function isDirectGoogleReviewUrl(rawUrl: string): boolean {
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return false;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'https:') return false;
+    const host = parsed.hostname.toLowerCase();
+    const pathLower = parsed.pathname.toLowerCase().replace(/\/+$/, '');
+    if (host === 'g.page' || host === 'www.g.page') {
+      return pathLower.endsWith('/review');
+    }
+    if (
+      host === 'search.google.com' ||
+      host === 'google.com' ||
+      host === 'www.google.com' ||
+      /^((www)\.)?google\.[a-z]{2,3}(\.[a-z]{2})?$/.test(host)
+    ) {
+      return (
+        pathLower === '/local/writereview' &&
+        Boolean(parsed.searchParams.get('placeid')?.trim())
+      );
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+/** Builds a direct Google write-review URL from a Google Place ID (or existing URL containing placeid). */
+export function buildGoogleWriteReviewUrl(placeIdInput: string): {
+  valid: boolean;
+  url?: string;
+  error?: string;
+} {
+  let candidate = placeIdInput.trim();
+  if (!candidate) {
+    return { valid: false, error: 'Enter a Google Place ID (for example, ChIJ...).' };
+  }
+  if (/^https?:\/\//i.test(candidate)) {
+    try {
+      const parsed = new URL(candidate);
+      const extracted = parsed.searchParams.get('placeid')?.trim();
+      if (extracted) {
+        candidate = extracted;
+      }
+    } catch {
+      // Fall through to standard validation
+    }
+  }
+  if (!/^[A-Za-z0-9_-]{10,180}$/.test(candidate)) {
+    return {
+      valid: false,
+      error: 'Enter a valid Google Place ID (letters, numbers, hyphens, or underscores; e.g. ChIJ...).',
+    };
+  }
+  return {
+    valid: true,
+    url: `https://search.google.com/local/writereview?placeid=${encodeURIComponent(candidate)}`,
+  };
+}
+
 export function isValidSlug(slug: string): boolean {
   return /^[a-z0-9][a-z0-9-]{2,64}$/.test(slug);
 }

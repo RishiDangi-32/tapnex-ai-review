@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { ChevronDown, ChevronUp, Link2, X } from 'lucide-react';
+import { CheckCircle2, ChevronDown, ChevronUp, Info, Link2, X } from 'lucide-react';
 import {
   createDefaultConnectLinks,
   getActiveCustomerConnectLinks,
@@ -7,8 +7,10 @@ import {
   type ConnectLinksConfig,
 } from '../../shared/connectLinks';
 import {
+  buildGoogleWriteReviewUrl,
   BUSINESS_CATEGORIES,
   getBilingualKeywordsForCategory,
+  isDirectGoogleReviewUrl,
   normalizeKeywordKey,
   validateGoogleReviewUrl,
   type BusinessCategory,
@@ -42,9 +44,31 @@ export function BusinessFormModal({ existing, onClose, onSaved }: BusinessFormMo
     () => getActiveCustomerConnectLinks(existing?.connectLinks).length > 0
   );
   const [active, setActive] = useState<boolean>(existing?.active ?? true);
+  const [placeIdHelperOpen, setPlaceIdHelperOpen] = useState(false);
+  const [placeIdInput, setPlaceIdInput] = useState('');
+  const [placeIdError, setPlaceIdError] = useState('');
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+
+  const trimmedReviewUrl = googleReviewUrl.trim();
+  const parsedReviewUrlCheck = trimmedReviewUrl ? validateGoogleReviewUrl(trimmedReviewUrl) : null;
+  const isDirectReviewLink = Boolean(
+    parsedReviewUrlCheck?.valid && isDirectGoogleReviewUrl(trimmedReviewUrl)
+  );
+  const isGeneralMapsLink = Boolean(parsedReviewUrlCheck?.valid && !isDirectReviewLink);
+
+  const handleApplyPlaceId = () => {
+    const built = buildGoogleWriteReviewUrl(placeIdInput);
+    if (!built.valid || !built.url) {
+      setPlaceIdError(built.error || 'Enter a valid Google Place ID.');
+      return;
+    }
+    setPlaceIdError('');
+    setGoogleReviewUrl(built.url);
+    setPlaceIdInput('');
+    setPlaceIdHelperOpen(false);
+  };
 
   const handleCategoryChange = (nextCategory: BusinessCategory) => {
     setCategory(nextCategory);
@@ -195,10 +219,22 @@ export function BusinessFormModal({ existing, onClose, onSaved }: BusinessFormMo
             />
           </div>
 
-          <div className="space-y-1.5">
-            <label htmlFor="biz-google-url" className="block text-sm font-medium text-[#101827]">
-              Google Review URL <span className="text-red-600">*</span>
-            </label>
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label htmlFor="biz-google-url" className="block text-sm font-medium text-[#101827]">
+                Google Review URL <span className="text-red-600">*</span>
+              </label>
+              <button
+                type="button"
+                onClick={() => {
+                  setPlaceIdHelperOpen((prev) => !prev);
+                  setPlaceIdError('');
+                }}
+                className="text-xs font-medium text-[#0E8A9B] hover:underline cursor-pointer"
+              >
+                {placeIdHelperOpen ? 'Hide Place ID builder' : 'Build from Google Place ID'}
+              </button>
+            </div>
             <input
               id="biz-google-url"
               type="url"
@@ -208,11 +244,62 @@ export function BusinessFormModal({ existing, onClose, onSaved }: BusinessFormMo
               placeholder="https://g.page/r/your-business-id/review"
               className="w-full min-h-[44px] rounded-lg border border-slate-300 bg-white px-3.5 py-2 font-mono text-xs sm:text-sm text-[#101827] placeholder:text-[#8793A5] focus:outline-none focus:border-[#35C6D9] focus:ring-2 focus:ring-[#35C6D9]/25"
             />
+
+            {placeIdHelperOpen && (
+              <div className="rounded-lg border border-slate-200 bg-[#F5F7FA] p-3 space-y-2">
+                <label htmlFor="biz-place-id" className="block text-xs font-medium text-[#101827]">
+                  Paste Google Place ID (e.g. <code className="font-mono">ChIJ...</code>) to
+                  generate a direct review link
+                </label>
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    id="biz-place-id"
+                    type="text"
+                    value={placeIdInput}
+                    onChange={(e) => {
+                      setPlaceIdInput(e.target.value);
+                      if (placeIdError) setPlaceIdError('');
+                    }}
+                    placeholder="ChIJN1t_tDeuEmsRUsoyG83frY4"
+                    className="flex-1 min-h-[38px] rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs text-[#101827] placeholder:text-[#8793A5] focus:outline-none focus:border-[#35C6D9]"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleApplyPlaceId}
+                    className="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-[#101827] hover:bg-[#1A253A] text-white text-xs font-semibold whitespace-nowrap cursor-pointer"
+                  >
+                    Use Direct Link
+                  </button>
+                </div>
+                {placeIdError && <p className="text-xs text-red-700">{placeIdError}</p>}
+              </div>
+            )}
+
+            {isDirectReviewLink && (
+              <p className="text-xs text-emerald-700 inline-flex items-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                <span>Direct review popup link — opens Google&apos;s review box immediately.</span>
+              </p>
+            )}
+
+            {isGeneralMapsLink && (
+              <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900 flex items-start gap-2">
+                <Info className="w-3.5 h-3.5 shrink-0 mt-0.5 text-amber-700" />
+                <span>
+                  This looks like a general Google Maps listing link. Use a direct{' '}
+                  <code className="font-mono">https://g.page/r/.../review</code> or{' '}
+                  <code className="font-mono">https://search.google.com/local/writereview?placeid=...</code>{' '}
+                  link so Google opens the review box directly instead of the Maps profile.
+                </span>
+              </div>
+            )}
+
             <p className="text-xs text-[#4C586B]">
-              Accepts HTTPS Google Review & Google Maps links (<code className="font-mono">g.page</code>,{' '}
-              <code className="font-mono">search.google.com/local/writereview</code>,{' '}
-              <code className="font-mono">maps.app.goo.gl</code>,{' '}
-              <code className="font-mono">maps.google.com</code>).
+              <strong>Recommended:</strong> Use a direct review popup link (
+              <code className="font-mono">https://g.page/r/.../review</code> or{' '}
+              <code className="font-mono">https://search.google.com/local/writereview?placeid=...</code>
+              ). Also accepts <code className="font-mono">maps.app.goo.gl</code> and{' '}
+              <code className="font-mono">maps.google.com</code>.
             </p>
           </div>
 

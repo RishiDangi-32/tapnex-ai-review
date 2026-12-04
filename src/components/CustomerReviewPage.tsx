@@ -20,7 +20,7 @@ import {
   type ReviewWritingStyle,
   type SupportedLanguage,
 } from '../../shared/constants';
-import { api, ApiError, copyTextReliably, copyTextSynchronously } from '../lib/api';
+import { api, ApiError, copyTextSynchronously } from '../lib/api';
 import {
   buildQuickReviewDraft,
   getQuickExperienceOptions,
@@ -130,8 +130,6 @@ const UI_COPY: Record<
     rephraseBtn: string;
     regenerateBtn: string;
     regeneratingBtn: string;
-    copyReviewBtn: string;
-    reviewCopiedBtn: string;
     continueToGoogleBtn: string;
     copiedConfirm: string;
     didNotOpen: string;
@@ -181,9 +179,7 @@ const UI_COPY: Record<
     rephraseBtn: 'Rephrase',
     regenerateBtn: 'Regenerate Review',
     regeneratingBtn: 'Regenerating...',
-    copyReviewBtn: 'Copy Review',
-    reviewCopiedBtn: 'Review Copied',
-    continueToGoogleBtn: 'Continue to Google',
+    continueToGoogleBtn: 'Copy & Open Google Reviews',
     copiedConfirm: 'Your review is copied. Paste it into Google and submit if you wish.',
     didNotOpen: "Didn't open automatically?",
     openGoogleLink: 'Tap here to open Google Reviews',
@@ -233,9 +229,7 @@ const UI_COPY: Record<
     rephraseBtn: 'दूसरा तरीका',
     regenerateBtn: 'नया ड्राफ्ट बनाएं',
     regeneratingBtn: 'तैयार हो रहा है...',
-    copyReviewBtn: 'रिव्यू कॉपी करें',
-    reviewCopiedBtn: 'रिव्यू कॉपी हो गया',
-    continueToGoogleBtn: 'Google पर आगे बढ़ें',
+    continueToGoogleBtn: 'कॉपी करें और Google Reviews खोलें',
     copiedConfirm:
       'आपका रिव्यू कॉपी हो गया है। Google में पेस्ट करें और चाहें तो सबमिट करें।',
     didNotOpen: 'अपने आप नहीं खुला?',
@@ -289,7 +283,7 @@ export function CustomerReviewPage({ slug, isPreview = false }: CustomerReviewPa
   // Shared Review Draft state
   const [draft, setDraft] = useState('');
   const [draftSource, setDraftSource] = useState<DraftSource>(null);
-  const [copyOnlyDone, setCopyOnlyDone] = useState(false);
+  const [draftError, setDraftError] = useState('');
   const [actionState, setActionState] = useState<'idle' | 'copied' | 'manual_fallback'>('idle');
   const [manualCopiedHint, setManualCopiedHint] = useState(false);
 
@@ -338,7 +332,7 @@ export function CustomerReviewPage({ slug, isPreview = false }: CustomerReviewPa
     setGenerateError('');
     setDraft('');
     setDraftSource(null);
-    setCopyOnlyDone(false);
+    setDraftError('');
     setActionState('idle');
 
     api
@@ -409,6 +403,7 @@ export function CustomerReviewPage({ slug, isPreview = false }: CustomerReviewPa
 
     setQuickError('');
     setGenerateError('');
+    setDraftError('');
     setActionState('idle');
 
     const variant = nextVariant !== undefined ? nextVariant : 0;
@@ -445,8 +440,8 @@ export function CustomerReviewPage({ slug, isPreview = false }: CustomerReviewPa
     if (!business || !business.aiAvailable || generating) return;
     setGenerateError('');
     setQuickError('');
+    setDraftError('');
     setActionState('idle');
-    setCopyOnlyDone(false);
 
     const trimmed = experienceText.trim();
     const words = trimmed.split(/\s+/).filter(Boolean);
@@ -495,28 +490,11 @@ export function CustomerReviewPage({ slug, isPreview = false }: CustomerReviewPa
     setDraft(trimmed);
     setDraftSource('manual');
     setShowOptionalDetailHint(false);
-    setCopyOnlyDone(false);
+    setDraftError('');
     setActionState('idle');
     window.setTimeout(() => {
       draftSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }, 60);
-  };
-
-  const handleCopyReviewOnly = async () => {
-    const textToCopy = draft.trim();
-    if (!textToCopy) {
-      setGenerateError(copy.emptyDraftError);
-      return;
-    }
-    const copied = await copyTextReliably(textToCopy);
-    if (copied) {
-      setCopyOnlyDone(true);
-      setActionState('idle');
-      window.setTimeout(() => setCopyOnlyDone(false), 2600);
-    } else {
-      setCopyOnlyDone(false);
-      setActionState('manual_fallback');
-    }
   };
 
   /**
@@ -532,11 +510,11 @@ export function CustomerReviewPage({ slug, isPreview = false }: CustomerReviewPa
     const textToCopy = draft.trim();
     if (!textToCopy) {
       e.preventDefault();
-      setGenerateError(copy.emptyDraftError);
+      setDraftError(copy.emptyDraftError);
       return;
     }
 
-    setCopyOnlyDone(false);
+    setDraftError('');
 
     if (typeof navigator !== 'undefined' && navigator.clipboard && window.isSecureContext) {
       // Initiate clipboard write synchronously inside the click gesture without blocking navigation
@@ -1173,43 +1151,34 @@ export function CustomerReviewPage({ slug, isPreview = false }: CustomerReviewPa
                 value={draft}
                 onChange={(e) => {
                   setDraft(e.target.value);
+                  if (draftError) setDraftError('');
                   if (actionState !== 'idle') setActionState('idle');
-                  if (copyOnlyDone) setCopyOnlyDone(false);
                 }}
                 className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-base text-[#101827] leading-relaxed focus:outline-none focus:border-[#35C6D9] focus:ring-2 focus:ring-[#35C6D9]/25 transition resize-y min-h-[132px]"
               />
 
-              {/* Customer Final Actions: Copy Review + Continue to Google */}
-              <div className="flex flex-col sm:flex-row gap-3">
-                <button
-                  type="button"
-                  onClick={handleCopyReviewOnly}
-                  className="sm:w-auto sm:min-w-[170px] min-h-[52px] px-5 py-3 rounded-xl bg-[#F5F7FA] hover:bg-slate-200/70 border border-slate-300 text-[#101827] text-sm font-bold transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
+              {draftError && (
+                <div
+                  role="alert"
+                  className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 flex items-center gap-2.5 text-sm text-red-700"
                 >
-                  {copyOnlyDone ? (
-                    <>
-                      <Check className="w-4 h-4 text-emerald-600 shrink-0" />
-                      <span>{copy.reviewCopiedBtn}</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-4 h-4 text-[#0E8A9B] shrink-0" />
-                      <span>{copy.copyReviewBtn}</span>
-                    </>
-                  )}
-                </button>
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>{draftError}</span>
+                </div>
+              )}
 
-                <a
-                  href={business.googleReviewUrl || '#'}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={handleContinueToGoogleClick}
-                  className="flex-1 min-h-[54px] px-6 py-3.5 rounded-xl bg-[#35C6D9] hover:bg-[#2bb4c6] active:scale-[0.99] text-[#101827] text-sm sm:text-base font-extrabold tracking-wide transition-all inline-flex items-center justify-center gap-2.5 shadow-sm whitespace-nowrap cursor-pointer"
-                >
-                  <span>{copy.continueToGoogleBtn}</span>
-                  <ExternalLink className="w-4 h-4 shrink-0" />
-                </a>
-              </div>
+              {/* Single Primary Customer CTA: Copy & Open Google Reviews */}
+              <a
+                href={business.googleReviewUrl || '#'}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={handleContinueToGoogleClick}
+                className="w-full min-h-[54px] px-6 py-3.5 rounded-xl bg-[#35C6D9] hover:bg-[#2bb4c6] active:scale-[0.99] text-[#101827] text-sm sm:text-base font-extrabold tracking-wide transition-all inline-flex items-center justify-center gap-2.5 shadow-sm whitespace-nowrap cursor-pointer"
+              >
+                <Copy className="w-4 h-4 shrink-0" />
+                <span>{copy.continueToGoogleBtn}</span>
+                <ExternalLink className="w-4 h-4 shrink-0" />
+              </a>
 
               {/* Confirmation Message after Copy & Open */}
               {actionState === 'copied' && (

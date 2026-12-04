@@ -10,14 +10,20 @@ import {
 } from 'recharts';
 import {
   ArrowLeft,
+  CheckCircle2,
   Edit3,
   ExternalLink,
+  Info,
   Link2,
   Power,
   Tags,
   Trash2,
 } from 'lucide-react';
-import type { BusinessRecord, DailyStatPoint } from '../../shared/constants';
+import {
+  isDirectGoogleReviewUrl,
+  type BusinessRecord,
+  type DailyStatPoint,
+} from '../../shared/constants';
 import { api, ApiError } from '../lib/api';
 import { buildPublicBusinessUrl, navigate } from '../lib/router';
 import { BusinessKeywordManager } from './BusinessKeywordManager';
@@ -255,7 +261,7 @@ export function BusinessDetailView({
               )}
               <div className="py-3 grid grid-cols-1 sm:grid-cols-3 gap-1">
                 <dt className="text-xs font-medium text-[#4C586B]">Google Review Destination</dt>
-                <dd className="sm:col-span-2 min-w-0">
+                <dd className="sm:col-span-2 min-w-0 space-y-1.5">
                   <a
                     href={business.googleReviewUrl}
                     target="_blank"
@@ -265,6 +271,22 @@ export function BusinessDetailView({
                     <span>{business.googleReviewUrl}</span>
                     <ExternalLink className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                   </a>
+                  {isDirectGoogleReviewUrl(business.googleReviewUrl) ? (
+                    <p className="text-xs text-emerald-700 inline-flex items-center gap-1.5">
+                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                      <span>Direct review popup link — opens Google&apos;s review box directly.</span>
+                    </p>
+                  ) : (
+                    <p className="text-xs text-amber-800 inline-flex items-start gap-1.5">
+                      <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                      <span>
+                        General Google Maps link — edit to use a direct{' '}
+                        <code className="font-mono">g.page/r/.../review</code> or{' '}
+                        <code className="font-mono">writereview?placeid=...</code> link so the
+                        review popup opens directly.
+                      </span>
+                    </p>
+                  )}
                 </dd>
               </div>
               <div className="py-3 grid grid-cols-1 sm:grid-cols-3 gap-1">
