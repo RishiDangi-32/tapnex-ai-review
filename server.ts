@@ -11,6 +11,7 @@ import {
   MAX_CUSTOM_KEYWORDS,
   MAX_KEYWORD_LENGTH,
   normalizeKeywordText,
+  normalizePublicAppUrl,
   validateGoogleReviewUrl,
   type BusinessCategory,
   type PlatformSettings,
@@ -773,7 +774,10 @@ async function startServer() {
       const settings: PlatformSettings = {
         brandName: stored.brandName || 'TAPNEXX',
         tagline: stored.tagline || 'One Tap. Endless Possibilities.',
-        publicAppUrl: stored.publicAppUrl || process.env.APP_URL || '',
+        publicAppUrl:
+          normalizePublicAppUrl(stored.publicAppUrl) ||
+          normalizePublicAppUrl(process.env.APP_URL) ||
+          '',
         detectedOrigin,
         adminEmail: req.admin!.email,
         adminRole: 'Platform Administrator',

@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   BUSINESS_CATEGORIES,
+  normalizePublicAppUrl,
   type BusinessCategory,
   type BusinessRecord,
   type DailyStatPoint,
@@ -97,7 +98,7 @@ function defaultSettingsSeed(): void {
   const defaults: Array<[string, string]> = [
     ['brandName', 'TAPNEXX'],
     ['tagline', 'One Tap. Endless Possibilities.'],
-    ['publicAppUrl', process.env.APP_URL || ''],
+    ['publicAppUrl', normalizePublicAppUrl(process.env.APP_URL)],
   ];
   const insertStmt = db.prepare(
     'INSERT OR IGNORE INTO settings (key, value, updated_at) VALUES (?, ?, ?)'

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { normalizePublicAppUrl } from '../../shared/constants';
 
 export function navigate(to: string, replace = false): void {
   if (typeof window === 'undefined') return;
@@ -70,11 +71,9 @@ export function parseRoute(pathname: string, search: string): AppRoute {
 }
 
 export function buildPublicBusinessUrl(slug: string, configuredBaseUrl?: string): string {
+  const validConfigured = normalizePublicAppUrl(configuredBaseUrl);
   const origin =
-    configuredBaseUrl && configuredBaseUrl.trim()
-      ? configuredBaseUrl.trim().replace(/\/+$/, '')
-      : typeof window !== 'undefined'
-        ? window.location.origin
-        : '';
+    validConfigured ||
+    (typeof window !== 'undefined' ? window.location.origin : '');
   return `${origin}/r/${slug}`;
 }

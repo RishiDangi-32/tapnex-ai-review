@@ -2,6 +2,7 @@ import 'dotenv/config';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { normalizePublicAppUrl } from '../shared/constants.ts';
 import {
   closeDatabase,
   getPostgresPool,
@@ -34,8 +35,8 @@ export async function applyPostgresSchema(): Promise<SchemaMigrationResult> {
   try {
     await client.query(sql);
 
-    // Seed publicAppUrl from APP_URL only if currently empty (never overwrites an existing custom URL)
-    const envAppUrl = process.env.APP_URL?.trim().replace(/\/+$/, '') || '';
+    // Seed publicAppUrl from APP_URL only if valid and currently empty (never overwrites an existing custom URL)
+    const envAppUrl = normalizePublicAppUrl(process.env.APP_URL);
     if (envAppUrl) {
       await client.query(
         `UPDATE public.settings

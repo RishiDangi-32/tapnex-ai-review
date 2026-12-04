@@ -564,6 +564,22 @@ export function buildGoogleWriteReviewUrl(placeIdInput: string): {
   };
 }
 
+/** Validates and normalizes an optional public base URL; returns '' if unset or invalid. */
+export function normalizePublicAppUrl(raw: string | undefined): string {
+  const trimmed = raw?.trim().replace(/\/+$/, '') ?? '';
+  if (!trimmed) return '';
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      return '';
+    }
+    const cleanPath = parsed.pathname === '/' ? '' : parsed.pathname.replace(/\/+$/, '');
+    return `${parsed.origin}${cleanPath}`;
+  } catch {
+    return '';
+  }
+}
+
 export function isValidSlug(slug: string): boolean {
   return /^[a-z0-9][a-z0-9-]{2,64}$/.test(slug);
 }
