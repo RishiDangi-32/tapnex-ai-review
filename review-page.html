@@ -1,0 +1,3234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vashtramm · Share Your Experience | TAPNEXX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      /* Fixed 10-color palette + warm cream bg & crisp white cards */
+      --ink: #001219;
+      --brand: #005f73;
+      --teal: #0a9396;
+      --mint: #94d2bd;
+      --sand: #e9d8a6;
+      --amber: #ee9b00;
+      --ochre: #ca6702;
+      --rust: #bb3e03;
+      --crimson: #ae2012;
+      --ruby: #9b2226;
+      --cream: #f6f1e1;
+      --white: #ffffff;
+
+      /* Dynamic mood-driven accents (default: brand teal) */
+      --accent: var(--teal);
+      --accent-strong: var(--brand);
+      --accent-soft: rgba(148, 210, 189, 0.28);
+      --accent-border: rgba(10, 147, 150, 0.35);
+      --accent-shadow: rgba(0, 95, 115, 0.22);
+      --blob-mood: rgba(10, 147, 150, 0.16);
+
+      /* Ink & shadow helpers derived strictly from palette */
+      --ink-muted: rgba(0, 18, 25, 0.66);
+      --ink-subtle: rgba(0, 18, 25, 0.5);
+      --card-shadow: 0 16px 40px -16px rgba(0, 18, 25, 0.14), 0 2px 8px rgba(0, 18, 25, 0.05);
+      --card-border: 1px solid rgba(0, 95, 115, 0.13);
+      --radius-card: 20px;
+    }
+
+    body[data-mood="good"] {
+      --accent: var(--teal);
+      --accent-strong: var(--brand);
+      --accent-soft: rgba(148, 210, 189, 0.3);
+      --accent-border: rgba(10, 147, 150, 0.42);
+      --accent-shadow: rgba(10, 147, 150, 0.26);
+      --blob-mood: rgba(10, 147, 150, 0.2);
+    }
+
+    body[data-mood="average"] {
+      --accent: var(--amber);
+      --accent-strong: var(--ochre);
+      --accent-soft: rgba(233, 216, 166, 0.48);
+      --accent-border: rgba(238, 155, 0, 0.48);
+      --accent-shadow: rgba(202, 103, 2, 0.25);
+      --blob-mood: rgba(238, 155, 0, 0.2);
+    }
+
+    body[data-mood="not_good"] {
+      --accent: var(--crimson);
+      --accent-strong: var(--ruby);
+      --accent-soft: rgba(174, 32, 18, 0.11);
+      --accent-border: rgba(174, 32, 18, 0.36);
+      --accent-shadow: rgba(155, 34, 38, 0.24);
+      --blob-mood: rgba(174, 32, 18, 0.15);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background-color: var(--cream);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+      line-height: 1.5;
+      transition: background-color 0.35s ease;
+    }
+
+    button, textarea, input {
+      font-family: inherit;
+    }
+
+    /* Soft blurred colour blobs backdrop */
+    .bg-blobs {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .blob {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(78px);
+      transition: background-color 0.5s ease, transform 0.5s ease;
+    }
+
+    .blob-1 {
+      width: 360px;
+      height: 360px;
+      top: -110px;
+      left: -90px;
+      background: rgba(148, 210, 189, 0.44);
+    }
+
+    .blob-2 {
+      width: 420px;
+      height: 420px;
+      top: 18%;
+      right: -130px;
+      background: var(--blob-mood);
+    }
+
+    .blob-3 {
+      width: 340px;
+      height: 340px;
+      bottom: -110px;
+      left: 18%;
+      background: rgba(233, 216, 166, 0.55);
+    }
+
+    /* Sticky Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      height: 60px;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(0, 95, 115, 0.12);
+      padding: 0 16px;
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      height: 100%;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+      color: var(--ink);
+      flex-shrink: 0;
+    }
+
+    .brand-wordmark {
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .header-biz-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px 4px 4px;
+      border-radius: 9999px;
+      background: var(--cream);
+      border: 1px solid rgba(0, 95, 115, 0.18);
+      max-width: 190px;
+      min-width: 0;
+    }
+
+    .mini-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 9999px;
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--amber), var(--rust));
+      color: var(--white);
+      font-size: 0.75rem;
+      font-weight: 800;
+      border: 1px solid rgba(0, 18, 25, 0.12);
+    }
+
+    .mini-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .header-biz-name {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (max-width: 390px) {
+      .header-biz-name {
+        display: none;
+      }
+      .header-biz-pill {
+        padding: 3px;
+      }
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      border-radius: 9999px;
+      background: var(--cream);
+      border: 1px solid rgba(0, 95, 115, 0.18);
+      flex-shrink: 0;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      min-height: 28px;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .lang-btn[aria-pressed="true"] {
+      background: var(--brand);
+      color: var(--white);
+      box-shadow: 0 2px 6px rgba(0, 95, 115, 0.25);
+    }
+
+    /* Page Main Grid (Mobile-First: 1 column ordered Intro -> Review -> Connect) */
+    .main-wrap {
+      position: relative;
+      z-index: 10;
+      flex: 1;
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 36px;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .area-intro {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Card Base */
+    .card {
+      background: var(--white);
+      border-radius: var(--radius-card);
+      box-shadow: var(--card-shadow);
+      border: var(--card-border);
+    }
+
+    /* Business Profile Photo Card */
+    .profile-card {
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .profile-card.drag-over {
+      border: 2px dashed var(--accent);
+      box-shadow: 0 18px 44px -14px var(--accent-shadow);
+    }
+
+    .profile-cover {
+      height: 102px;
+      position: relative;
+      background:
+        radial-gradient(circle at 85% 22%, rgba(148, 210, 189, 0.28), transparent 45%),
+        radial-gradient(circle at 18% 82%, rgba(10, 147, 150, 0.32), transparent 50%),
+        linear-gradient(135deg, var(--ink) 0%, var(--brand) 58%, var(--teal) 100%);
+    }
+
+    .palette-strip {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 5px;
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+    }
+
+    .palette-strip span:nth-child(1) { background: var(--ink); }
+    .palette-strip span:nth-child(2) { background: var(--brand); }
+    .palette-strip span:nth-child(3) { background: var(--teal); }
+    .palette-strip span:nth-child(4) { background: var(--mint); }
+    .palette-strip span:nth-child(5) { background: var(--sand); }
+    .palette-strip span:nth-child(6) { background: var(--amber); }
+    .palette-strip span:nth-child(7) { background: var(--ochre); }
+    .palette-strip span:nth-child(8) { background: var(--rust); }
+    .palette-strip span:nth-child(9) { background: var(--crimson); }
+    .palette-strip span:nth-child(10) { background: var(--ruby); }
+
+    .profile-body {
+      padding: 0 22px 22px;
+      background: var(--white);
+      position: relative;
+    }
+
+    .avatar-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .avatar-stage {
+      position: relative;
+      width: 98px;
+      height: 98px;
+      margin-top: -49px;
+      flex-shrink: 0;
+    }
+
+    /* Pulsing amber ring */
+    .avatar-ring {
+      position: absolute;
+      inset: -4px;
+      border-radius: 9999px;
+      border: 2.5px solid var(--amber);
+      animation: amberPulse 2.4s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes amberPulse {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(238, 155, 0, 0.45);
+        opacity: 0.95;
+      }
+      50% {
+        transform: scale(1.04);
+        box-shadow: 0 0 0 8px rgba(238, 155, 0, 0);
+        opacity: 0.72;
+      }
+    }
+
+    .avatar-frame {
+      position: relative;
+      width: 98px;
+      height: 98px;
+      border-radius: 9999px;
+      border: 4px solid var(--white);
+      overflow: hidden;
+      background: linear-gradient(135deg, var(--amber) 0%, var(--ochre) 52%, var(--rust) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(0, 18, 25, 0.16);
+      padding: 0;
+    }
+
+    .avatar-frame.upload-enabled {
+      cursor: pointer;
+    }
+
+    .avatar-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .avatar-initial {
+      color: var(--white);
+      font-size: 2.35rem;
+      font-weight: 800;
+      line-height: 1;
+      user-select: none;
+      text-shadow: 0 2px 6px rgba(0, 18, 25, 0.25);
+    }
+
+    .camera-btn {
+      position: absolute;
+      right: -2px;
+      bottom: -2px;
+      width: 32px;
+      height: 32px;
+      border-radius: 9999px;
+      border: 2.5px solid var(--white);
+      background: var(--brand);
+      color: var(--white);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0, 18, 25, 0.22);
+      transition: transform 0.18s ease, background-color 0.2s ease;
+      padding: 0;
+    }
+
+    .camera-btn:hover {
+      background: var(--teal);
+      transform: scale(1.08);
+    }
+
+    .camera-btn[hidden] {
+      display: none;
+    }
+
+    .upload-hint-wrap {
+      padding-top: 10px;
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+
+    .upload-hint {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--ink-subtle);
+      margin: 0;
+    }
+
+    .reset-photo-btn {
+      border: none;
+      background: transparent;
+      color: var(--crimson);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .reset-photo-btn[hidden] {
+      display: none;
+    }
+
+    /* Name & Category strictly BELOW the cover line */
+    .profile-identity {
+      margin-top: 14px;
+    }
+
+    .biz-name-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .biz-name {
+      margin: 0;
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .verified-badge {
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: var(--teal);
+      color: var(--white);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(10, 147, 150, 0.3);
+    }
+
+    .biz-meta-row {
+      margin-top: 7px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .category-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      background: rgba(148, 210, 189, 0.28);
+      border: 1px solid rgba(10, 147, 150, 0.25);
+      color: var(--brand);
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .tapnexx-tag {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--ink-subtle);
+    }
+
+    /* Hero Copy */
+    .hero-copy {
+      padding: 2px 2px 0;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: clamp(1.85rem, 5vw, 2.65rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      color: var(--ink);
+    }
+
+    .hero-gradient-word {
+      background: linear-gradient(135deg, var(--brand) 0%, var(--teal) 52%, var(--amber) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      display: inline-block;
+    }
+
+    .hero-subtitle {
+      margin: 10px 0 0;
+      font-size: 0.96rem;
+      color: var(--ink-muted);
+      max-width: 44ch;
+    }
+
+    /* Animated SVG Storefront (hidden on mobile < 900px) */
+    .storefront-wrap {
+      display: none;
+    }
+
+    .storefront-svg {
+      width: 100%;
+      max-width: 410px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      overflow: visible;
+    }
+
+    .steam-path {
+      animation: floatSteam 3.2s ease-in-out infinite;
+    }
+
+    .steam-path.delay {
+      animation-delay: 1.1s;
+    }
+
+    @keyframes floatSteam {
+      0%, 100% {
+        transform: translateY(0);
+        opacity: 0.35;
+      }
+      50% {
+        transform: translateY(-6px);
+        opacity: 0.85;
+      }
+    }
+
+    .bubble-float {
+      animation: floatBubble 3.4s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    @keyframes floatBubble {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-5px);
+      }
+    }
+
+    .bubble-float.pop {
+      animation: bubbleFlash 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes bubbleFlash {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.08) translateY(-4px); }
+      100% { transform: scale(1); }
+    }
+
+    .store-star {
+      transition: fill 0.28s ease, transform 0.28s ease;
+    }
+
+    /* Connect With Us Card */
+    .connect-card {
+      padding: 20px 22px;
+    }
+
+    .connect-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .connect-sub {
+      margin: 4px 0 14px;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    .connect-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--cream);
+      border: 1px solid rgba(0, 95, 115, 0.16);
+      text-decoration: none;
+      color: var(--ink);
+      transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .connect-link:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      background: var(--white);
+      box-shadow: 0 8px 20px -10px var(--accent-shadow);
+    }
+
+    .connect-link-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .ig-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--amber) 0%, var(--rust) 45%, var(--ruby) 100%);
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .connect-link-label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .connect-link-handle {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--ink-subtle);
+    }
+
+    /* Main Review Card */
+    .review-card {
+      padding: 20px 18px 24px;
+    }
+
+    @media (min-width: 520px) {
+      .review-card {
+        padding: 26px 28px 30px;
+      }
+    }
+
+    /* 3-Segment Progress Bar */
+    .progress-wrap {
+      margin-bottom: 18px;
+    }
+
+    .progress-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .progress-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent-strong);
+      transition: color 0.3s ease;
+    }
+
+    .progress-count {
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--ink-subtle);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-segments {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .progress-seg {
+      height: 6px;
+      border-radius: 9999px;
+      background: rgba(233, 216, 166, 0.75);
+      overflow: hidden;
+      position: relative;
+      transition: background-color 0.3s ease;
+    }
+
+    .progress-seg.active,
+    .progress-seg.done {
+      background: var(--accent);
+    }
+
+    .progress-seg.active::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+      animation: segGlow 1.6s infinite;
+    }
+
+    @keyframes segGlow {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    /* Tabs with Sliding Pill */
+    .tabs-track {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 4px;
+      border-radius: 14px;
+      background: var(--cream);
+      border: 1px solid rgba(0, 95, 115, 0.14);
+      margin-bottom: 22px;
+    }
+
+    .tab-slider {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 4px;
+      width: calc(50% - 4px);
+      border-radius: 11px;
+      background: var(--accent-strong);
+      box-shadow: 0 4px 14px -4px var(--accent-shadow);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.35s ease;
+      z-index: 1;
+    }
+
+    .tabs-track[data-active="write"] .tab-slider {
+      transform: translateX(100%);
+    }
+
+    .tab-btn {
+      position: relative;
+      z-index: 2;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 10px 8px;
+      min-height: 44px;
+      border-radius: 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+      line-height: 1.25;
+      transition: color 0.25s ease;
+    }
+
+    @media (min-width: 480px) {
+      .tab-btn {
+        font-size: 0.85rem;
+        padding: 10px 12px;
+      }
+    }
+
+    .tab-btn[aria-selected="true"] {
+      color: var(--white);
+    }
+
+    .tab-panel[hidden] {
+      display: none;
+    }
+
+    .section-block {
+      margin-bottom: 20px;
+    }
+
+    .block-title {
+      margin: 0 0 4px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .block-hint {
+      margin: 0 0 11px;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    /* Quick Review: 3 Mood Buttons */
+    .mood-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .mood-btn {
+      border: 1.5px solid rgba(0, 95, 115, 0.18);
+      background: var(--cream);
+      border-radius: 16px;
+      padding: 13px 8px;
+      min-height: 82px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: var(--ink);
+      transition: transform 0.22s ease, border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .mood-btn:hover {
+      transform: translateY(-2px);
+      background: var(--white);
+    }
+
+    .mood-emoji {
+      font-size: 1.65rem;
+      line-height: 1;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .mood-btn:hover .mood-emoji {
+      transform: scale(1.15);
+    }
+
+    .mood-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .mood-btn[data-mood="good"][aria-pressed="true"] {
+      background: rgba(148, 210, 189, 0.26);
+      border-color: var(--teal);
+      color: var(--brand);
+      box-shadow: 0 8px 20px -10px rgba(10, 147, 150, 0.45);
+      animation: moodPop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .mood-btn[data-mood="average"][aria-pressed="true"] {
+      background: rgba(233, 216, 166, 0.48);
+      border-color: var(--amber);
+      color: var(--ochre);
+      box-shadow: 0 8px 20px -10px rgba(238, 155, 0, 0.45);
+      animation: moodPop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .mood-btn[data-mood="not_good"][aria-pressed="true"] {
+      background: rgba(174, 32, 18, 0.11);
+      border-color: var(--crimson);
+      color: var(--ruby);
+      box-shadow: 0 8px 20px -10px rgba(174, 32, 18, 0.4);
+      animation: moodPop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .mood-btn[aria-pressed="true"] .mood-emoji {
+      transform: scale(1.22);
+    }
+
+    @keyframes moodPop {
+      0% { transform: scale(0.94); }
+      55% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+
+    /* Topic & Starter Chips */
+    .chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .topic-chip {
+      border: 1.5px solid rgba(0, 95, 115, 0.2);
+      background: var(--white);
+      color: var(--ink);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 8px 13px;
+      min-height: 38px;
+      border-radius: 9999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .topic-chip:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .topic-chip[aria-pressed="true"] {
+      background: var(--accent-strong);
+      border-color: var(--accent-strong);
+      color: var(--white);
+      box-shadow: 0 4px 12px -4px var(--accent-shadow);
+    }
+
+    .topic-chip:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      background: var(--cream);
+    }
+
+    /* Live Review Preview */
+    .preview-box {
+      border-radius: 16px;
+      background: var(--cream);
+      border: 1.5px solid var(--accent-border);
+      padding: 15px 16px;
+      transition: border-color 0.35s ease, background-color 0.35s ease;
+    }
+
+    .preview-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .preview-stars {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .preview-star-svg {
+      width: 17px;
+      height: 17px;
+      transition: fill 0.25s ease, transform 0.25s ease;
+    }
+
+    .reword-btn {
+      border: 1px solid var(--accent-border);
+      background: var(--white);
+      color: var(--accent-strong);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      min-height: 32px;
+      border-radius: 9999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.18s ease, background-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .reword-btn:hover:not(:disabled) {
+      background: var(--accent-soft);
+      transform: translateY(-1px);
+    }
+
+    .reword-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .preview-text {
+      margin: 0;
+      font-size: 0.94rem;
+      line-height: 1.6;
+      color: var(--ink);
+      min-height: 68px;
+    }
+
+    .preview-text.placeholder {
+      color: var(--ink-subtle);
+      font-style: italic;
+    }
+
+    .typing-caret {
+      display: inline-block;
+      width: 2px;
+      height: 1em;
+      background: var(--accent-strong);
+      margin-left: 2px;
+      vertical-align: text-bottom;
+      animation: blinkCaret 0.75s step-end infinite;
+    }
+
+    @keyframes blinkCaret {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    /* Primary Shimmering CTA */
+    .cta-btn {
+      width: 100%;
+      min-height: 54px;
+      border: none;
+      border-radius: 15px;
+      background: linear-gradient(135deg, var(--accent-strong) 0%, var(--accent) 100%);
+      color: var(--white);
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      padding: 14px 20px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      box-shadow: 0 10px 24px -10px var(--accent-shadow);
+      transition: transform 0.18s ease, opacity 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .cta-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 28px -10px var(--accent-shadow);
+    }
+
+    .cta-btn:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .cta-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .cta-btn.shimmer:not(:disabled)::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -65%;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.34), transparent);
+      transform: skewX(-22deg);
+      animation: shimmerSweep 2.6s ease-in-out infinite;
+    }
+
+    @keyframes shimmerSweep {
+      0% { left: -65%; }
+      55%, 100% { left: 135%; }
+    }
+
+    .inline-alert {
+      margin-bottom: 12px;
+      padding: 10px 13px;
+      border-radius: 12px;
+      background: rgba(174, 32, 18, 0.1);
+      border: 1px solid rgba(174, 32, 18, 0.32);
+      color: var(--ruby);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .inline-alert[hidden] {
+      display: none;
+    }
+
+    /* Write Tab: 5 Large Stars */
+    .star-rating-box {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .stars-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .star-tap-btn {
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(0, 95, 115, 0.18);
+      background: var(--cream);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, border-color 0.2s ease;
+      padding: 0;
+    }
+
+    .star-tap-btn:hover {
+      transform: scale(1.08);
+      border-color: var(--amber);
+    }
+
+    .star-tap-btn.lit {
+      background: rgba(233, 216, 166, 0.45);
+      border-color: var(--amber);
+    }
+
+    .star-tap-btn svg {
+      width: 28px;
+      height: 28px;
+      transition: fill 0.2s ease;
+    }
+
+    .star-caption {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ochre);
+      min-height: 20px;
+    }
+
+    /* Starter Phrase Chips */
+    .starter-chip {
+      border: 1px dashed rgba(0, 95, 115, 0.34);
+      background: var(--cream);
+      color: var(--brand);
+      font-size: 0.77rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .starter-chip:hover {
+      background: var(--white);
+      border-style: solid;
+      border-color: var(--teal);
+    }
+
+    /* Write Textarea & Quality Meter */
+    .review-textarea {
+      width: 100%;
+      min-height: 138px;
+      border-radius: 16px;
+      border: 1.5px solid rgba(0, 95, 115, 0.25);
+      background: var(--cream);
+      padding: 14px 16px;
+      font-size: 0.96rem;
+      color: var(--ink);
+      line-height: 1.55;
+      resize: vertical;
+      transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .review-textarea:focus {
+      outline: none;
+      background: var(--white);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .review-textarea::placeholder {
+      color: var(--ink-subtle);
+    }
+
+    .textarea-footer {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+    }
+
+    .quality-meter {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .quality-bar-track {
+      width: 100%;
+      max-width: 240px;
+      height: 6px;
+      border-radius: 9999px;
+      background: rgba(233, 216, 166, 0.65);
+      overflow: hidden;
+    }
+
+    .quality-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 9999px;
+      background: var(--amber);
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+
+    .char-counter {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    /* Thank-You Screen */
+    .thank-you-panel[hidden] {
+      display: none;
+    }
+
+    .thank-you-inner {
+      text-align: center;
+      padding: 10px 4px 4px;
+    }
+
+    .ty-badge {
+      width: 64px;
+      height: 64px;
+      border-radius: 9999px;
+      margin: 0 auto 14px;
+      background: rgba(148, 210, 189, 0.35);
+      border: 2px solid var(--teal);
+      color: var(--brand);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: moodPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .ty-title {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .ty-sub {
+      margin: 8px auto 0;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+      max-width: 40ch;
+    }
+
+    .ty-redirect-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 14px;
+      padding: 7px 14px;
+      border-radius: 9999px;
+      background: rgba(233, 216, 166, 0.55);
+      border: 1px solid rgba(202, 103, 2, 0.35);
+      color: var(--ink);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .ty-copied-box {
+      margin: 18px 0;
+      padding: 16px;
+      border-radius: 16px;
+      background: var(--cream);
+      border: 1.5px solid rgba(0, 95, 115, 0.18);
+      text-align: left;
+    }
+
+    .ty-copied-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--teal);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+    }
+
+    .ty-copied-text {
+      margin: 0;
+      font-size: 0.94rem;
+      color: var(--ink);
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    .ty-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 460px) {
+      .ty-actions {
+        grid-template-columns: 1fr 1.35fr;
+      }
+    }
+
+    .btn-secondary {
+      min-height: 50px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(0, 95, 115, 0.28);
+      background: var(--white);
+      color: var(--brand);
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 12px 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(148, 210, 189, 0.22);
+      border-color: var(--teal);
+    }
+
+    .btn-google {
+      min-height: 50px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, var(--amber) 0%, var(--ochre) 100%);
+      color: var(--ink);
+      font-size: 0.92rem;
+      font-weight: 800;
+      padding: 12px 18px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px -8px rgba(202, 103, 2, 0.45);
+      transition: transform 0.18s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-google:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 24px -8px rgba(202, 103, 2, 0.55);
+    }
+
+    .start-over-btn {
+      margin-top: 16px;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      cursor: pointer;
+      padding: 6px 10px;
+    }
+
+    .start-over-btn:hover {
+      color: var(--brand);
+    }
+
+    /* Footer */
+    .site-footer {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: 12px 16px 26px;
+      font-size: 0.76rem;
+      color: var(--ink-subtle);
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* Desktop Layout (>= 900px): Two Columns */
+    @media (min-width: 900px) {
+      .main-wrap {
+        padding: 34px 24px 48px;
+      }
+
+      .page-grid {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        grid-template-rows: auto auto 1fr;
+        grid-template-areas:
+          "intro review"
+          "connect review"
+          ". review";
+        gap: 24px 36px;
+      }
+
+      .area-intro {
+        grid-area: intro;
+        gap: 22px;
+      }
+
+      .area-review {
+        grid-area: review;
+      }
+
+      .area-connect {
+        grid-area: connect;
+      }
+
+      .storefront-wrap {
+        display: block;
+        padding-top: 4px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body data-mood="good">
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div class="bg-blobs" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <!-- Sticky Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-lockup">
+        <svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect width="36" height="36" rx="10" fill="#005f73" />
+          <path d="M10 12.5H20M15 12.5V24.5" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" />
+          <path d="M22 15C24.5 16.8 24.5 21.2 22 23" stroke="#94d2bd" stroke-width="2.2" stroke-linecap="round" />
+          <path d="M25.5 12.5C29 15.8 29 22.2 25.5 25.5" stroke="#ee9b00" stroke-width="2.2" stroke-linecap="round" />
+        </svg>
+        <span class="brand-wordmark">TAPNEXX</span>
+      </div>
+
+      <div class="header-right">
+        <div class="header-biz-pill">
+          <div class="mini-avatar" id="header-mini-avatar" aria-hidden="true"></div>
+          <span class="header-biz-name" id="header-biz-name">Vashtramm</span>
+        </div>
+
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button type="button" class="lang-btn" id="lang-en" aria-pressed="true">EN</button>
+          <button type="button" class="lang-btn" id="lang-hi" aria-pressed="false">हिंदी</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <div class="page-grid">
+      <!-- LEFT (Desktop) / TOP (Mobile): Business Profile Card, Headline & Storefront SVG -->
+      <section class="area-intro">
+        <!-- Business Profile Photo Card -->
+        <div class="card profile-card" id="profile-dropzone">
+          <div class="profile-cover">
+            <div class="palette-strip" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+
+          <div class="profile-body">
+            <div class="avatar-row">
+              <div class="avatar-stage">
+                <div class="avatar-ring" aria-hidden="true"></div>
+                <button
+                  type="button"
+                  class="avatar-frame upload-enabled"
+                  id="avatar-trigger"
+                  aria-label="Upload business profile photo"
+                >
+                  <span id="profile-avatar-content"></span>
+                </button>
+                <button
+                  type="button"
+                  class="camera-btn"
+                  id="camera-btn"
+                  aria-label="Choose business photo"
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+                    <circle cx="12" cy="13" r="3" />
+                  </svg>
+                </button>
+                <input type="file" id="photo-file-input" accept="image/*" hidden />
+              </div>
+
+              <div class="upload-hint-wrap" id="upload-controls-wrap">
+                <p class="upload-hint" id="photo-upload-hint">Drop or tap photo to update</p>
+                <button type="button" class="reset-photo-btn" id="reset-photo-btn" hidden>Remove custom photo</button>
+              </div>
+            </div>
+
+            <!-- Business name and category sit cleanly BELOW the cover line -->
+            <div class="profile-identity">
+              <div class="biz-name-row">
+                <h2 class="biz-name" id="profile-biz-name">Vashtramm</h2>
+                <span class="verified-badge" id="verified-badge" title="Verified Business" aria-label="Verified Business">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                </span>
+              </div>
+              <div class="biz-meta-row">
+                <span class="category-chip" id="category-badge">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" />
+                    <path d="M7 2v20" />
+                    <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" />
+                  </svg>
+                  <span id="category-label">Restaurant</span>
+                </span>
+                <span class="tapnexx-tag" id="powered-by-label">TAPNEXX Verified Partner</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Headline & Subtitle -->
+        <div class="hero-copy">
+          <h1 class="hero-title" id="hero-title">
+            <span id="hero-word-1">Share Your</span>
+            <span class="hero-gradient-word" id="hero-word-2">Experience</span>
+          </h1>
+          <p class="hero-subtitle" id="hero-subtitle">
+            Your honest feedback helps Vashtramm serve fresher food and warmer hospitality every day.
+          </p>
+        </div>
+
+        <!-- Desktop-only Animated SVG Storefront with Dynamic Star Bubble -->
+        <div class="storefront-wrap" aria-hidden="true">
+          <svg class="storefront-svg" viewBox="0 0 420 270" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Ground Shadow & Pavement -->
+            <ellipse cx="210" cy="242" rx="168" ry="14" fill="#94d2bd" fill-opacity="0.45" />
+            <rect x="48" y="232" width="324" height="10" rx="5" fill="#e9d8a6" />
+
+            <!-- Cozy Steam Curls -->
+            <path class="steam-path" d="M126 105C122 96 130 89 126 80" stroke="#94d2bd" stroke-width="3" stroke-linecap="round" />
+            <path class="steam-path delay" d="M140 107C136 98 144 91 140 82" stroke="#ee9b00" stroke-width="2.5" stroke-linecap="round" />
+
+            <!-- Building Body -->
+            <rect x="78" y="114" width="264" height="118" rx="10" fill="#ffffff" stroke="#005f73" stroke-width="3" />
+            <rect x="78" y="206" width="264" height="26" fill="#e9d8a6" fill-opacity="0.45" />
+
+            <!-- Left Warm Dining Window -->
+            <rect x="98" y="138" width="96" height="62" rx="8" fill="#f6f1e1" stroke="#005f73" stroke-width="2.5" />
+            <rect x="104" y="144" width="84" height="50" rx="5" fill="#ee9b00" fill-opacity="0.22" />
+            <!-- Hanging Lamps inside Window -->
+            <line x1="126" y1="144" x2="126" y2="160" stroke="#005f73" stroke-width="2" />
+            <path d="M118 160H134L130 153H122L118 160Z" fill="#ca6702" />
+            <circle cx="126" cy="162" r="3" fill="#ee9b00" />
+            <line x1="166" y1="144" x2="166" y2="160" stroke="#005f73" stroke-width="2" />
+            <path d="M158 160H174L170 153H162L158 160Z" fill="#ca6702" />
+            <circle cx="166" cy="162" r="3" fill="#ee9b00" />
+            <!-- Table Silhouette -->
+            <line x1="120" y1="184" x2="172" y2="184" stroke="#005f73" stroke-width="3" stroke-linecap="round" />
+            <line x1="146" y1="184" x2="146" y2="194" stroke="#005f73" stroke-width="3" />
+
+            <!-- Right Window -->
+            <rect x="278" y="138" width="46" height="62" rx="8" fill="#f6f1e1" stroke="#005f73" stroke-width="2.5" />
+            <rect x="284" y="144" width="34" height="50" rx="5" fill="#94d2bd" fill-opacity="0.32" />
+
+            <!-- Entrance Door -->
+            <rect x="210" y="136" width="52" height="96" rx="7" fill="#005f73" />
+            <rect x="216" y="143" width="40" height="44" rx="4" fill="#94d2bd" fill-opacity="0.35" />
+            <circle cx="253" cy="186" r="3.2" fill="#ee9b00" />
+
+            <!-- Striped Restaurant Awning -->
+            <path d="M62 118L76 86H344L358 118H62Z" fill="#005f73" stroke="#001219" stroke-width="2.5" stroke-linejoin="round" />
+            <path d="M100 86L92 118H132L138 86H100Z" fill="#e9d8a6" />
+            <path d="M174 86L170 118H210L212 86H174Z" fill="#ca6702" />
+            <path d="M248 86L250 118H290L286 86H248Z" fill="#e9d8a6" />
+            <path d="M322 86L328 118H358L344 86H322Z" fill="#0a9396" />
+            <!-- Scallop Trim -->
+            <circle cx="79" cy="118" r="17" fill="#005f73" />
+            <circle cx="113" cy="118" r="17" fill="#e9d8a6" />
+            <circle cx="147" cy="118" r="17" fill="#005f73" />
+            <circle cx="181" cy="118" r="17" fill="#ca6702" />
+            <circle cx="215" cy="118" r="17" fill="#005f73" />
+            <circle cx="249" cy="118" r="17" fill="#e9d8a6" />
+            <circle cx="283" cy="118" r="17" fill="#005f73" />
+            <circle cx="317" cy="118" r="17" fill="#e9d8a6" />
+            <circle cx="345" cy="118" r="13" fill="#0a9396" />
+            <rect x="62" y="102" width="296" height="17" fill="transparent" />
+
+            <!-- Potted Plants -->
+            <rect x="48" y="206" width="20" height="26" rx="4" fill="#bb3e03" />
+            <circle cx="58" cy="197" r="13" fill="#0a9396" />
+            <circle cx="49" cy="202" r="9" fill="#94d2bd" />
+            <rect x="352" y="206" width="20" height="26" rx="4" fill="#bb3e03" />
+            <circle cx="362" cy="197" r="13" fill="#0a9396" />
+            <circle cx="371" cy="202" r="9" fill="#94d2bd" />
+
+            <!-- Floating Rating Star Bubble -->
+            <g class="bubble-float" id="storefront-bubble">
+              <rect x="150" y="12" width="184" height="54" rx="20" fill="#ffffff" stroke="#005f73" stroke-width="2.5" />
+              <path d="M226 66L214 78L212 66" fill="#ffffff" stroke="#005f73" stroke-width="2.5" stroke-linejoin="round" />
+              <path d="M214 66H226" stroke="#ffffff" stroke-width="4" />
+              <g id="storefront-stars" transform="translate(172, 26)">
+                <path class="store-star" data-star="1" d="M12 1L15.1 7.3L22 8.3L17 13.2L18.2 20.1L12 16.8L5.8 20.1L7 13.2L2 8.3L8.9 7.3L12 1Z" fill="#e9d8a6" />
+                <path class="store-star" data-star="2" transform="translate(29,0)" d="M12 1L15.1 7.3L22 8.3L17 13.2L18.2 20.1L12 16.8L5.8 20.1L7 13.2L2 8.3L8.9 7.3L12 1Z" fill="#e9d8a6" />
+                <path class="store-star" data-star="3" transform="translate(58,0)" d="M12 1L15.1 7.3L22 8.3L17 13.2L18.2 20.1L12 16.8L5.8 20.1L7 13.2L2 8.3L8.9 7.3L12 1Z" fill="#e9d8a6" />
+                <path class="store-star" data-star="4" transform="translate(87,0)" d="M12 1L15.1 7.3L22 8.3L17 13.2L18.2 20.1L12 16.8L5.8 20.1L7 13.2L2 8.3L8.9 7.3L12 1Z" fill="#e9d8a6" />
+                <path class="store-star" data-star="5" transform="translate(116,0)" d="M12 1L15.1 7.3L22 8.3L17 13.2L18.2 20.1L12 16.8L5.8 20.1L7 13.2L2 8.3L8.9 7.3L12 1Z" fill="#e9d8a6" />
+              </g>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- RIGHT (Desktop) / MIDDLE (Mobile): Main Review Card -->
+      <section class="area-review">
+        <div class="card review-card">
+          <!-- 3-Segment Progress Bar -->
+          <div class="progress-wrap">
+            <div class="progress-meta">
+              <span class="progress-label" id="progress-label">Step 1 · Choose how your visit went</span>
+              <span class="progress-count" id="progress-count">1 / 3</span>
+            </div>
+            <div class="progress-segments" aria-hidden="true">
+              <div class="progress-seg active" id="seg-1"></div>
+              <div class="progress-seg" id="seg-2"></div>
+              <div class="progress-seg" id="seg-3"></div>
+            </div>
+          </div>
+
+          <!-- Interactive Form Wrapper -->
+          <div id="review-form-view">
+            <!-- Tabs with Sliding Pill -->
+            <div class="tabs-track" id="tabs-track" data-active="quick" role="tablist">
+              <div class="tab-slider" aria-hidden="true"></div>
+              <button type="button" class="tab-btn" id="tab-quick" role="tab" aria-selected="true" aria-controls="panel-quick">
+                <span>⚡</span>
+                <span id="tab-quick-label">Quick Review</span>
+              </button>
+              <button type="button" class="tab-btn" id="tab-write" role="tab" aria-selected="false" aria-controls="panel-write">
+                <span>✍️</span>
+                <span id="tab-write-label">Write My Own Experience</span>
+              </button>
+            </div>
+
+            <!-- TAB 1: QUICK REVIEW -->
+            <div class="tab-panel" id="panel-quick" role="tabpanel" aria-labelledby="tab-quick">
+              <div class="section-block">
+                <p class="block-title" id="quick-mood-title">How was your experience?</p>
+                <p class="block-hint" id="quick-mood-hint">Pick a mood to unlock topics and generate your draft.</p>
+                <div class="mood-grid" role="radiogroup" aria-labelledby="quick-mood-title">
+                  <button type="button" class="mood-btn" data-mood="good" role="radio" aria-pressed="false" aria-checked="false">
+                    <span class="mood-emoji" aria-hidden="true">😍</span>
+                    <span class="mood-label" id="mood-label-good">Good</span>
+                  </button>
+                  <button type="button" class="mood-btn" data-mood="average" role="radio" aria-pressed="false" aria-checked="false">
+                    <span class="mood-emoji" aria-hidden="true">🙂</span>
+                    <span class="mood-label" id="mood-label-average">Average</span>
+                  </button>
+                  <button type="button" class="mood-btn" data-mood="not_good" role="radio" aria-pressed="false" aria-checked="false">
+                    <span class="mood-emoji" aria-hidden="true">😕</span>
+                    <span class="mood-label" id="mood-label-not_good">Not good</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="section-block">
+                <p class="block-title" id="quick-topics-title">What stood out? (Optional)</p>
+                <p class="block-hint" id="quick-topics-hint">Choose a mood above first to pick topics.</p>
+                <div class="chips-wrap" id="topic-chips-container" role="group" aria-labelledby="quick-topics-title"></div>
+              </div>
+
+              <div class="section-block">
+                <div class="preview-box">
+                  <div class="preview-head">
+                    <div class="preview-stars" id="preview-stars" aria-label="Rating preview"></div>
+                    <button type="button" class="reword-btn" id="reword-btn" disabled>
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                        <path d="M3 3v5h5" />
+                        <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                        <path d="M16 16h5v5" />
+                      </svg>
+                      <span id="reword-label">Reword</span>
+                    </button>
+                  </div>
+                  <p class="preview-text placeholder" id="quick-preview-text">
+                    Select Good, Average, or Not good above to preview your personalized restaurant review...
+                  </p>
+                </div>
+              </div>
+
+              <div class="inline-alert" id="quick-error" role="alert" hidden></div>
+
+              <button type="button" class="cta-btn shimmer" id="quick-submit-btn">
+                <span id="quick-cta-label">Create Quick Review</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14" />
+                  <path d="m12 5 7 7-7 7" />
+                </svg>
+              </button>
+            </div>
+
+            <!-- TAB 2: WRITE MY OWN EXPERIENCE -->
+            <div class="tab-panel" id="panel-write" role="tabpanel" aria-labelledby="tab-write" hidden>
+              <div class="section-block">
+                <p class="block-title" id="write-rating-title">Rate your experience</p>
+                <div class="star-rating-box">
+                  <div class="stars-row" id="write-stars-row" role="radiogroup" aria-labelledby="write-rating-title"></div>
+                  <span class="star-caption" id="write-star-caption">Tap a star to rate (1 to 5)</span>
+                </div>
+              </div>
+
+              <div class="section-block">
+                <p class="block-title" id="write-starters-title">Need a starter phrase?</p>
+                <p class="block-hint" id="write-starters-hint">Tap any chip to add it into your review box.</p>
+                <div class="chips-wrap" id="starter-chips-container"></div>
+              </div>
+
+              <div class="section-block">
+                <label class="block-title" for="write-textarea" id="write-label" style="display:block; margin-bottom:8px;">
+                  Tell us about your visit
+                </label>
+                <textarea
+                  id="write-textarea"
+                  class="review-textarea"
+                  maxlength="500"
+                  placeholder="Write what you liked or what could be better at Vashtramm..."
+                ></textarea>
+                <div class="textarea-footer">
+                  <div class="quality-meter">
+                    <span id="quality-label">Select stars &amp; write at least 10 characters</span>
+                    <div class="quality-bar-track" aria-hidden="true">
+                      <div class="quality-bar-fill" id="quality-bar-fill"></div>
+                    </div>
+                  </div>
+                  <span class="char-counter" id="char-counter">0 / 500</span>
+                </div>
+              </div>
+
+              <button type="button" class="cta-btn shimmer" id="write-submit-btn" disabled>
+                <span id="write-cta-label">Copy &amp; Continue to Google</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14" />
+                  <path d="m12 5 7 7-7 7" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- THANK-YOU SCREEN -->
+          <div class="thank-you-panel" id="thank-you-view" hidden>
+            <div class="thank-you-inner">
+              <div class="ty-badge" aria-hidden="true">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              </div>
+              <h2 class="ty-title" id="ty-title">Thank you for sharing!</h2>
+              <p class="ty-sub" id="ty-sub">
+                Your review has been copied to your clipboard. Just paste it into Google Reviews and submit!
+              </p>
+
+              <div class="ty-redirect-pill" id="ty-redirect-pill">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" />
+                  <polyline points="12 6 12 12 16 14" />
+                </svg>
+                <span id="ty-redirect-text">Opening Google Reviews...</span>
+              </div>
+
+              <div class="ty-copied-box">
+                <div class="ty-copied-label" id="ty-copied-badge">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  <span id="ty-copied-badge-text">Copied to clipboard</span>
+                </div>
+                <p class="ty-copied-text" id="ty-final-review"></p>
+              </div>
+
+              <div class="ty-actions">
+                <button type="button" class="btn-secondary" id="copy-again-btn">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+                    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                  </svg>
+                  <span id="copy-again-label">Copy again</span>
+                </button>
+
+                <a href="#" target="_blank" rel="noopener noreferrer" class="btn-google" id="open-google-btn">
+                  <span id="open-google-label">Open Google</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M15 3h6v6" />
+                    <path d="M10 14 21 3" />
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                  </svg>
+                </a>
+              </div>
+
+              <button type="button" class="start-over-btn" id="start-over-btn">Start over</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LEFT-BOTTOM (Desktop) / BOTTOM (Mobile): Connect With Us Card -->
+      <section class="area-connect">
+        <div class="card connect-card">
+          <h3 class="connect-title" id="connect-title">Connect With Us</h3>
+          <p class="connect-sub" id="connect-sub">Follow Vashtramm for latest dishes, specials &amp; updates.</p>
+
+          <a href="#" target="_blank" rel="noopener noreferrer" class="connect-link" id="instagram-link">
+            <div class="connect-link-left">
+              <div class="ig-badge" aria-hidden="true">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                  <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                </svg>
+              </div>
+              <div>
+                <span class="connect-link-label" id="instagram-label">Instagram</span>
+                <span class="connect-link-handle" id="instagram-handle">@vashtramm</span>
+              </div>
+            </div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 17 17 7" />
+              <path d="M7 7h10v10" />
+            </svg>
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer" id="footer-note">
+    Powered by TAPNEXX · You are always in control of what you post on Google.
+  </footer>
+
+  <script>
+    const CONFIG = {
+      businessName: 'Vashtramm',
+      googleReviewUrl: 'https://search.google.com/local/writereview?placeid=ChIJa3nDf-dXeTkRuotW7YX7w08',
+      instagramUrl: 'https://www.instagram.com/vashtramm/',
+      profilePhoto: '', // Optional URL to business photo; empty uses initial avatar fallback
+      allowPhotoUpload: true,
+    };
+
+    const STORAGE_KEY_PHOTO = 'tapnexx_review_photo_' + CONFIG.businessName.toLowerCase().replace(/[^a-z0-9]/g, '_');
+    const STORAGE_KEY_LANG = 'tapnexx_review_lang';
+
+    const TOPICS = [
+      {
+        id: 'food_quality',
+        en: 'Food quality',
+        hi: 'खाने की क्वालिटी',
+        phrases: {
+          good: {
+            en: ['fresh and thoughtfully prepared food', 'consistent and high food quality'],
+            hi: ['ताज़ा और बढ़िया तरीके से तैयार किया गया खाना', 'खाने की लाजवाब क्वालिटी'],
+          },
+          average: {
+            en: ['mostly decent food quality', 'food quality that was alright overall'],
+            hi: ['खाने की क्वालिटी ठीक-ठाक थी', 'कुल मिलाकर ठीक गुणवत्ता वाला खाना'],
+          },
+          not_good: {
+            en: ['food quality fell short of expectations', 'dishes did not taste as fresh as hoped'],
+            hi: ['खाने की क्वालिटी उम्मीद के मुताबिक नहीं थी', 'व्यंजन उतने ताज़ा नहीं लगे'],
+          },
+        },
+      },
+      {
+        id: 'taste',
+        en: 'Taste',
+        hi: 'स्वाद',
+        phrases: {
+          good: {
+            en: ['rich, authentic flavors in every bite', 'delicious taste across the dishes we ordered'],
+            hi: ['हर व्यंजन में भरपूर और बेहतरीन स्वाद', 'बेहद स्वादिष्ट और संतुलित मसाले'],
+          },
+          average: {
+            en: ['pleasant enough flavors though nothing extraordinary', 'an okay taste overall'],
+            hi: ['स्वाद ठीक था पर कुछ खास नहीं लगा', 'सामान्य लेकिन पसंद आने वाला स्वाद'],
+          },
+          not_good: {
+            en: ['flavors felt flat and underwhelming', 'the taste missed the mark for us'],
+            hi: ['स्वाद काफी फीका और उम्मीद से कम लगा', 'खाने के स्वाद में सुधार की ज़रूरत लगी'],
+          },
+        },
+      },
+      {
+        id: 'service',
+        en: 'Service',
+        hi: 'सर्विस',
+        phrases: {
+          good: {
+            en: ['prompt and attentive table service', 'smooth and well-paced service'],
+            hi: ['तेज़ और ध्यान रखने वाली सर्विस', 'आरामदायक और समय पर मिलने वाली सर्विस'],
+          },
+          average: {
+            en: ['service was steady though a bit slow at times', 'reasonably helpful service'],
+            hi: ['सर्विस ठीक थी लेकिन कभी-कभी थोड़ी धीमी लगी', 'सामान्य और संतोषजनक सर्विस'],
+          },
+          not_good: {
+            en: ['slow and uncoordinated service', 'table service needed better attentiveness'],
+            hi: ['काफी धीमी और अव्यवस्थित सर्विस', 'सर्विस में तालमेल और फुर्ती की कमी थी'],
+          },
+        },
+      },
+      {
+        id: 'staff',
+        en: 'Staff behaviour',
+        hi: 'स्टाफ का व्यवहार',
+        phrases: {
+          good: {
+            en: ['warm, courteous, and welcoming staff', 'polite team members who checked in politely'],
+            hi: ['स्टाफ का बेहद विनम्र और दोस्ताना व्यवहार', 'मेहमाननवाज़ी करने वाला मिलनसार स्टाफ'],
+          },
+          average: {
+            en: ['staff were polite enough during a busy hour', 'generally courteous staff'],
+            hi: ['भीड़ के बीच भी स्टाफ का व्यवहार ठीक रहा', 'सामान्य और शालीन स्टाफ व्यवहार'],
+          },
+          not_good: {
+            en: ['staff felt unresponsive to requests', 'a warmer attitude from the staff would help'],
+            hi: ['स्टाफ का व्यवहार थोड़ा रूखा लगा', 'ग्राहकों की बात पर स्टाफ ने कम ध्यान दिया'],
+          },
+        },
+      },
+      {
+        id: 'cleanliness',
+        en: 'Cleanliness',
+        hi: 'साफ-सफाई',
+        phrases: {
+          good: {
+            en: ['clean tables and a tidy, hygienic dining space', 'spotless seating area and neat presentation'],
+            hi: ['साफ-सुथरा डाइनिंग स्पेस और स्वच्छ टेबलें', 'बहुत अच्छी साफ-सफाई और हाइजीन'],
+          },
+          average: {
+            en: ['acceptable cleanliness across the dining area', 'tables were mostly clean'],
+            hi: ['बैठने की जगह कुल मिलाकर साफ थी', 'सफाई सामान्य स्तर की थी'],
+          },
+          not_good: {
+            en: ['cleanliness around the seating area needed attention', 'tables could have been cleaned faster'],
+            hi: ['टेबल और आसपास साफ-सफाई पर ध्यान देने की ज़रूरत थी', 'सफाई व्यवस्था उम्मीद से कमज़ोर थी'],
+          },
+        },
+      },
+      {
+        id: 'waiting_time',
+        en: 'Waiting time',
+        hi: 'इंतजार का समय',
+        phrases: {
+          good: {
+            en: ['minimal waiting time from order to table', 'food arrived quickly without any unnecessary delay'],
+            hi: ['कम इंतजार और समय पर परोसा गया खाना', 'बिना ज्यादा इंतजार किए ऑर्डर जल्दी मिल गया'],
+          },
+          average: {
+            en: ['a moderate waiting time for the order', 'waiting time took a little patience'],
+            hi: ['ऑर्डर के लिए थोड़ा इंतजार करना पड़ा', 'इंतजार का समय मध्यम और सहने लायक था'],
+          },
+          not_good: {
+            en: ['noticeably long waiting time for our food', 'we had to wait far longer than expected'],
+            hi: ['खाने के लिए उम्मीद से काफी ज्यादा इंतजार करना पड़ा', 'ऑर्डर आने में बहुत देरी हुई'],
+          },
+        },
+      },
+      {
+        id: 'portion_size',
+        en: 'Portion size',
+        hi: 'खाने की मात्रा',
+        phrases: {
+          good: {
+            en: ['generous and satisfying portion sizes', 'hearty servings that easily filled us up'],
+            hi: ['भरपूर और संतुष्ट करने वाली खाने की मात्रा', 'अच्छी पोर्शन साइज़ जो पेट भरने के लिए काफी थी'],
+          },
+          average: {
+            en: ['standard portion sizes', 'portions were adequate for the price'],
+            hi: ['खाने की मात्रा सामान्य थी', 'पोर्शन साइज़ ठीक-ठाक थी'],
+          },
+          not_good: {
+            en: ['smaller portion sizes than expected', 'portions felt quite modest for a full meal'],
+            hi: ['उम्मीद के मुकाबले खाने की मात्रा कम थी', 'पोर्शन साइज़ थोड़ी छोटी लगी'],
+          },
+        },
+      },
+      {
+        id: 'pricing',
+        en: 'Pricing',
+        hi: 'कीमत',
+        phrases: {
+          good: {
+            en: ['fair pricing and strong value for money', 'reasonable rates for the quality served'],
+            hi: ['सही कीमत और पैसे की पूरी वसूली', 'क्वालिटी के हिसाब से वाजिब दाम'],
+          },
+          average: {
+            en: ['pricing felt fair, slightly on the premium side', 'moderate pricing overall'],
+            hi: ['कीमतें सामान्य से थोड़ी ज्यादा लेकिन ठीक थीं', 'कुल मिलाकर औसत कीमतें'],
+          },
+          not_good: {
+            en: ['felt overpriced for the overall experience', 'value for money was disappointing'],
+            hi: ['अनुभव के हिसाब से कीमतें काफी ज्यादा लगीं', 'दाम के मुताबिक वैल्यू कम महसूस हुई'],
+          },
+        },
+      },
+      {
+        id: 'packaging',
+        en: 'Packaging',
+        hi: 'पैकेजिंग',
+        phrases: {
+          good: {
+            en: ['neat, sturdy, and spill-proof packaging', 'well-sealed packaging that kept everything intact'],
+            hi: ['मजबूत, साफ और लीक-प्रूफ पैकेजिंग', 'बेहतरीन पैकेजिंग जिससे खाना सुरक्षित रहा'],
+          },
+          average: {
+            en: ['simple, workable packaging', 'packaging held up okay during transit'],
+            hi: ['साधारण लेकिन ठीक-ठाक पैकेजिंग', 'पैकेजिंग कामचलाऊ और सही रही'],
+          },
+          not_good: {
+            en: ['flimsy packaging with minor leaks', 'packaging needed better sealing'],
+            hi: ['कमज़ोर पैकेजिंग जिससे खाना थोड़ा फैल गया', 'पैकेजिंग को और सुरक्षित बनाने की ज़रूरत थी'],
+          },
+        },
+      },
+      {
+        id: 'delivery',
+        en: 'Delivery experience',
+        hi: 'डिलीवरी अनुभव',
+        phrases: {
+          good: {
+            en: ['fast delivery with dishes arriving warm', 'smooth and punctual delivery experience'],
+            hi: ['तेज़ डिलीवरी और गरमा-गरम खाना', 'समय पर और बिना किसी परेशानी के डिलीवरी'],
+          },
+          average: {
+            en: ['delivery took slightly longer than estimated', 'an average delivery experience'],
+            hi: ['डिलीवरी तय समय से थोड़ी देर से पहुंची', 'डिलीवरी अनुभव सामान्य रहा'],
+          },
+          not_good: {
+            en: ['delayed delivery and communication gaps', 'delivery took much too long to arrive'],
+            hi: ['डिलीवरी काफी देर से हुई', 'डिलीवरी का अनुभव निराशाजनक रहा'],
+          },
+        },
+      },
+    ];
+
+    const I18N = {
+      en: {
+        category: 'Restaurant',
+        verifiedTitle: 'Verified Business',
+        partnerTag: 'TAPNEXX Verified Partner',
+        uploadHint: 'Drop or tap photo to update',
+        resetPhoto: 'Remove custom photo',
+        heroWord1: 'Share Your',
+        heroWord2: 'Experience',
+        heroSub: `Your honest feedback helps ${CONFIG.businessName} serve fresher food and warmer hospitality every day.`,
+        tabQuick: 'Quick Review',
+        tabWrite: 'Write My Own Experience',
+        quickMoodTitle: 'How was your experience?',
+        quickMoodHint: 'Pick a mood to unlock topics and generate your draft.',
+        moods: { good: 'Good', average: 'Average', not_good: 'Not good' },
+        quickTopicsTitle: 'What stood out? (Optional)',
+        quickTopicsHintLocked: 'Choose a mood above first to pick topics.',
+        quickTopicsHintUnlocked: 'Tap any restaurant highlights to weave them into your review.',
+        reword: 'Reword',
+        previewPlaceholder: 'Select Good, Average, or Not good above to preview your personalized restaurant review...',
+        quickCta: 'Create Quick Review',
+        quickError: 'Please choose Good, Average, or Not good before continuing.',
+        writeRatingTitle: 'Rate your experience',
+        starPrompt: 'Tap a star to rate (1 to 5)',
+        starLabels: {
+          1: '1 / 5 · Poor',
+          2: '2 / 5 · Needs improvement',
+          3: '3 / 5 · Okay',
+          4: '4 / 5 · Good',
+          5: '5 / 5 · Loved it!',
+        },
+        writeStartersTitle: 'Need a starter phrase?',
+        writeStartersHint: 'Tap any chip to add it into your review box.',
+        starters: [
+          `Visited ${CONFIG.businessName} and really enjoyed `,
+          'The food was fresh, flavorful, and ',
+          'The service and staff behaviour were ',
+          'One thing that stood out was ',
+          'I would suggest improving ',
+        ],
+        writeLabel: 'Tell us about your visit',
+        writePlaceholder: `Write what you liked or what could be better at ${CONFIG.businessName}...`,
+        qualityPrompts: {
+          needBoth: 'Select a star rating & write at least 10 characters',
+          needRating: 'Select a star rating above to enable submit',
+          needChars: (n) => `Add ${n} more character${n === 1 ? '' : 's'} to enable submit`,
+          brief: 'Brief · Clear enough to post',
+          helpful: 'Helpful · Good detail for fellow diners',
+          detailed: 'Detailed · Super helpful restaurant review!',
+        },
+        writeCta: 'Copy & Continue to Google',
+        progressQuick: {
+          1: 'Step 1 · Choose how your visit went',
+          2: 'Step 2 · Customize highlights or reword',
+          3: 'Done · Review copied for Google',
+        },
+        progressWrite: {
+          1: 'Step 1 · Pick a star rating & write 10+ chars',
+          2: 'Step 2 · Ready to copy & open Google',
+          3: 'Done · Review copied for Google',
+        },
+        tyTitle: 'Thank you for sharing!',
+        tySub: 'Your review has been copied to your clipboard. Just paste it into Google Reviews and submit!',
+        tySubNoClipboard: 'Tap "Copy again" below if needed, then paste your review into Google Reviews!',
+        tyOpening: 'Opening Google Reviews in ~1.4s...',
+        tyOpened: 'Google Reviews opened — paste & post anytime!',
+        tyBadge: 'Copied to clipboard',
+        copyAgain: 'Copy again',
+        copiedBtnFlash: 'Copied!',
+        openGoogle: 'Open Google',
+        startOver: 'Start over',
+        connectTitle: 'Connect With Us',
+        connectSub: `Follow ${CONFIG.businessName} for latest dishes, specials & updates.`,
+        instagramLabel: 'Instagram',
+        footer: 'Powered by TAPNEXX · You are always in control of what you post on Google.',
+      },
+      hi: {
+        category: 'रेस्टोरेंट',
+        verifiedTitle: 'सत्यापित व्यवसाय',
+        partnerTag: 'TAPNEXX सत्यापित पार्टनर',
+        uploadHint: 'फ़ोटो बदलने के लिए टैप या ड्रॉप करें',
+        resetPhoto: 'कस्टम फ़ोटो हटाएं',
+        heroWord1: 'अपना अनुभव',
+        heroWord2: 'साझा करें',
+        heroSub: `आपकी ईमानदार प्रतिक्रिया ${CONFIG.businessName} को और बेहतर स्वाद व सेवा देने में मदद करती है।`,
+        tabQuick: 'क्विक रिव्यू',
+        tabWrite: 'अपना अनुभव लिखें',
+        quickMoodTitle: 'आपका अनुभव कैसा रहा?',
+        quickMoodHint: 'विषय चुनने और ड्राफ्ट बनाने के लिए अपना अनुभव चुनें।',
+        moods: { good: 'अच्छा', average: 'ठीक-ठाक', not_good: 'अच्छा नहीं' },
+        quickTopicsTitle: 'क्या खास रहा? (वैकल्पिक)',
+        quickTopicsHintLocked: 'विषय चुनने के लिए पहले ऊपर अनुभव चुनें।',
+        quickTopicsHintUnlocked: 'रिव्यू में शामिल करने के लिए अपने पसंदीदा बिंदु चुनें।',
+        reword: 'अलग लिखें',
+        previewPlaceholder: 'तुरंत रिव्यू देखने के लिए ऊपर अच्छा, ठीक-ठाक या अच्छा नहीं चुनें...',
+        quickCta: 'क्विक रिव्यू बनाएं',
+        quickError: 'आगे बढ़ने से पहले कृपया अच्छा, ठीक-ठाक या अच्छा नहीं चुनें।',
+        writeRatingTitle: 'अपने अनुभव को रेटिंग दें',
+        starPrompt: 'रेटिंग देने के लिए स्टार चुनें (1 से 5)',
+        starLabels: {
+          1: '1 / 5 · बहुत खराब',
+          2: '2 / 5 · सुधार की ज़रूरत',
+          3: '3 / 5 · ठीक-ठाक',
+          4: '4 / 5 · अच्छा',
+          5: '5 / 5 · बेहतरीन!',
+        },
+        writeStartersTitle: 'शुरुआत करने में मदद चाहिए?',
+        writeStartersHint: 'बॉक्स में जोड़ने के लिए किसी भी चिप पर टैप करें।',
+        starters: [
+          `आज ${CONFIG.businessName} में खाना खाया और मुझे बहुत पसंद आया कि `,
+          'खाना ताज़ा और स्वादिष्ट था, खासतौर पर ',
+          'यहाँ की सर्विस और स्टाफ का व्यवहार ',
+          'एक खास बात जो मुझे अच्छी लगी वह थी ',
+          'एक सुझाव जिस पर सुधार किया जा सकता है वह है ',
+        ],
+        writeLabel: 'अपनी विजिट के बारे में बताएं',
+        writePlaceholder: `${CONFIG.businessName} में आपको क्या पसंद आया या क्या बेहतर हो सकता है, यहाँ लिखें...`,
+        qualityPrompts: {
+          needBoth: 'स्टार चुनें और कम से कम 10 अक्षर लिखें',
+          needRating: 'सबमिट करने के लिए ऊपर स्टार रेटिंग चुनें',
+          needChars: (n) => `सबमिट करने के लिए ${n} और अक्षर लिखें`,
+          brief: 'संक्षिप्त · पोस्ट करने के लिए तैयार',
+          helpful: 'उपयोगी · अन्य ग्राहकों के लिए बढ़िया जानकारी',
+          detailed: 'विस्तृत · बेहद उपयोगी रेस्टोरेंट रिव्यू!',
+        },
+        writeCta: 'कॉपी करें और Google पर खोलें',
+        progressQuick: {
+          1: 'चरण 1 · बताएं आपका अनुभव कैसा रहा',
+          2: 'चरण 2 · बिंदु चुनें या अलग शब्दों में लिखें',
+          3: 'पूर्ण · रिव्यू Google के लिए कॉपी हो गया',
+        },
+        progressWrite: {
+          1: 'चरण 1 · स्टार चुनें और 10+ अक्षर लिखें',
+          2: 'चरण 2 · कॉपी कर के Google खोलने के लिए तैयार',
+          3: 'पूर्ण · रिव्यू Google के लिए कॉपी हो गया',
+        },
+        tyTitle: 'अनुभव साझा करने के लिए धन्यवाद!',
+        tySub: 'आपका रिव्यू क्लिपबोर्ड पर कॉपी हो गया है। अब Google Reviews में पेस्ट कर के पोस्ट करें!',
+        tySubNoClipboard: 'ज़रूरत हो तो नीचे "फिर से कॉपी करें" दबाएं और Google Reviews में पेस्ट करें!',
+        tyOpening: 'Google Reviews लगभग 1.4 सेकंड में खुल रहा है...',
+        tyOpened: 'Google Reviews खुल गया है — अब पेस्ट कर के पोस्ट करें!',
+        tyBadge: 'क्लिपबोर्ड पर कॉपी हुआ',
+        copyAgain: 'फिर से कॉपी करें',
+        copiedBtnFlash: 'कॉपी हो गया!',
+        openGoogle: 'Google खोलें',
+        startOver: 'फिर से शुरू करें',
+        connectTitle: 'हमसे जुड़ें',
+        connectSub: `${CONFIG.businessName} की नई डिश और अपडेट्स के लिए फॉलो करें।`,
+        instagramLabel: 'Instagram',
+        footer: 'TAPNEXX द्वारा संचालित · Google पर क्या पोस्ट करना है इसका पूरा नियंत्रण आपके पास है।',
+      },
+    };
+
+    const state = {
+      lang: (function () {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY_LANG);
+          return saved === 'hi' ? 'hi' : 'en';
+        } catch {
+          return 'en';
+        }
+      })(),
+      tab: 'quick',
+      mood: null, // 'good' | 'average' | 'not_good'
+      selectedTopics: [],
+      rewordIndex: 0,
+      writeRating: 0,
+      writeText: '',
+      submittedReview: '',
+      submittedOkClipboard: true,
+      uploadedPhotoDataUrl: '',
+      typingTimer: null,
+      redirectTimer: null,
+      currentComposedQuickText: '',
+    };
+
+    // Element cache
+    const el = {
+      body: document.body,
+      headerMiniAvatar: document.getElementById('header-mini-avatar'),
+      headerBizName: document.getElementById('header-biz-name'),
+      langEn: document.getElementById('lang-en'),
+      langHi: document.getElementById('lang-hi'),
+      profileDropzone: document.getElementById('profile-dropzone'),
+      avatarTrigger: document.getElementById('avatar-trigger'),
+      profileAvatarContent: document.getElementById('profile-avatar-content'),
+      cameraBtn: document.getElementById('camera-btn'),
+      photoInput: document.getElementById('photo-file-input'),
+      uploadControlsWrap: document.getElementById('upload-controls-wrap'),
+      photoUploadHint: document.getElementById('photo-upload-hint'),
+      resetPhotoBtn: document.getElementById('reset-photo-btn'),
+      profileBizName: document.getElementById('profile-biz-name'),
+      verifiedBadge: document.getElementById('verified-badge'),
+      categoryLabel: document.getElementById('category-label'),
+      poweredByLabel: document.getElementById('powered-by-label'),
+      heroWord1: document.getElementById('hero-word-1'),
+      heroWord2: document.getElementById('hero-word-2'),
+      heroSub: document.getElementById('hero-subtitle'),
+      storefrontBubble: document.getElementById('storefront-bubble'),
+      storefrontStars: Array.from(document.querySelectorAll('#storefront-stars .store-star')),
+      progressLabel: document.getElementById('progress-label'),
+      progressCount: document.getElementById('progress-count'),
+      segs: [document.getElementById('seg-1'), document.getElementById('seg-2'), document.getElementById('seg-3')],
+      reviewFormView: document.getElementById('review-form-view'),
+      thankYouView: document.getElementById('thank-you-view'),
+      tabsTrack: document.getElementById('tabs-track'),
+      tabQuick: document.getElementById('tab-quick'),
+      tabWrite: document.getElementById('tab-write'),
+      tabQuickLabel: document.getElementById('tab-quick-label'),
+      tabWriteLabel: document.getElementById('tab-write-label'),
+      panelQuick: document.getElementById('panel-quick'),
+      panelWrite: document.getElementById('panel-write'),
+      quickMoodTitle: document.getElementById('quick-mood-title'),
+      quickMoodHint: document.getElementById('quick-mood-hint'),
+      moodBtns: Array.from(document.querySelectorAll('.mood-btn')),
+      moodLabels: {
+        good: document.getElementById('mood-label-good'),
+        average: document.getElementById('mood-label-average'),
+        not_good: document.getElementById('mood-label-not_good'),
+      },
+      quickTopicsTitle: document.getElementById('quick-topics-title'),
+      quickTopicsHint: document.getElementById('quick-topics-hint'),
+      topicChipsContainer: document.getElementById('topic-chips-container'),
+      previewStars: document.getElementById('preview-stars'),
+      rewordBtn: document.getElementById('reword-btn'),
+      rewordLabel: document.getElementById('reword-label'),
+      quickPreviewText: document.getElementById('quick-preview-text'),
+      quickError: document.getElementById('quick-error'),
+      quickSubmitBtn: document.getElementById('quick-submit-btn'),
+      quickCtaLabel: document.getElementById('quick-cta-label'),
+      writeRatingTitle: document.getElementById('write-rating-title'),
+      writeStarsRow: document.getElementById('write-stars-row'),
+      writeStarCaption: document.getElementById('write-star-caption'),
+      writeStartersTitle: document.getElementById('write-starters-title'),
+      writeStartersHint: document.getElementById('write-starters-hint'),
+      starterChipsContainer: document.getElementById('starter-chips-container'),
+      writeLabel: document.getElementById('write-label'),
+      writeTextarea: document.getElementById('write-textarea'),
+      qualityLabel: document.getElementById('quality-label'),
+      qualityBarFill: document.getElementById('quality-bar-fill'),
+      charCounter: document.getElementById('char-counter'),
+      writeSubmitBtn: document.getElementById('write-submit-btn'),
+      writeCtaLabel: document.getElementById('write-cta-label'),
+      tyTitle: document.getElementById('ty-title'),
+      tySub: document.getElementById('ty-sub'),
+      tyRedirectText: document.getElementById('ty-redirect-text'),
+      tyCopiedBadgeText: document.getElementById('ty-copied-badge-text'),
+      tyFinalReview: document.getElementById('ty-final-review'),
+      copyAgainBtn: document.getElementById('copy-again-btn'),
+      copyAgainLabel: document.getElementById('copy-again-label'),
+      openGoogleBtn: document.getElementById('open-google-btn'),
+      openGoogleLabel: document.getElementById('open-google-label'),
+      startOverBtn: document.getElementById('start-over-btn'),
+      connectTitle: document.getElementById('connect-title'),
+      connectSub: document.getElementById('connect-sub'),
+      instagramLink: document.getElementById('instagram-link'),
+      instagramLabel: document.getElementById('instagram-label'),
+      instagramHandle: document.getElementById('instagram-handle'),
+      footerNote: document.getElementById('footer-note'),
+      confettiCanvas: document.getElementById('confetti-canvas'),
+    };
+
+    // Helper: extract clean @handle from instagramUrl
+    function formatInstagramHandle(url) {
+      try {
+        const parsed = new URL(url);
+        const seg = parsed.pathname.split('/').filter(Boolean)[0];
+        if (seg) return '@' + seg.replace(/^@/, '');
+      } catch {
+        // ignore invalid url
+      }
+      return '@' + CONFIG.businessName.toLowerCase().replace(/\s+/g, '');
+    }
+
+    function createStarSvg(filled, color) {
+      const ns = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('class', 'preview-star-svg');
+      const path = document.createElementNS(ns, 'path');
+      path.setAttribute(
+        'd',
+        'M12 2L14.9 8.6L22 9.3L16.6 14L18.2 21L12 17.3L5.8 21L7.4 14L2 9.3L9.1 8.6L12 2Z'
+      );
+      path.setAttribute('fill', filled ? color : '#e9d8a6');
+      svg.appendChild(path);
+      return svg;
+    }
+
+    // Active star count for Storefront SVG + Quick Preview
+    function getMoodStarCount(mood) {
+      if (mood === 'good') return 5;
+      if (mood === 'average') return 3;
+      if (mood === 'not_good') return 2;
+      return 0;
+    }
+
+    function getActiveStarCount() {
+      if (state.tab === 'quick') return getMoodStarCount(state.mood);
+      return state.writeRating;
+    }
+
+    function updateStorefrontStars(animateBubble) {
+      const count = getActiveStarCount();
+      const litColor = count >= 4 ? '#ee9b00' : count === 3 ? '#ca6702' : count >= 1 ? '#ae2012' : '#e9d8a6';
+      el.storefrontStars.forEach((starEl) => {
+        const idx = Number(starEl.getAttribute('data-star'));
+        starEl.setAttribute('fill', idx <= count ? litColor : '#e9d8a6');
+      });
+      if (animateBubble && el.storefrontBubble) {
+        el.storefrontBubble.classList.remove('pop');
+        void el.storefrontBubble.getBoundingClientRect();
+        el.storefrontBubble.classList.add('pop');
+      }
+    }
+
+    // Profile Photo Rendering & Square 400px Canvas Upload
+    function getEffectivePhotoUrl() {
+      return state.uploadedPhotoDataUrl || (CONFIG.profilePhoto ? CONFIG.profilePhoto.trim() : '');
+    }
+
+    function renderAvatars() {
+      const initial = (CONFIG.businessName.trim().charAt(0) || 'V').toUpperCase();
+      const photoUrl = getEffectivePhotoUrl();
+
+      function fillTarget(container, isMini) {
+        container.innerHTML = '';
+        if (photoUrl) {
+          const img = document.createElement('img');
+          img.src = photoUrl;
+          img.alt = CONFIG.businessName;
+          img.onerror = function () {
+            container.innerHTML = '';
+            const span = document.createElement('span');
+            if (!isMini) span.className = 'avatar-initial';
+            span.textContent = initial;
+            container.appendChild(span);
+          };
+          container.appendChild(img);
+        } else {
+          const span = document.createElement('span');
+          if (!isMini) span.className = 'avatar-initial';
+          span.textContent = initial;
+          container.appendChild(span);
+        }
+      }
+
+      fillTarget(el.profileAvatarContent, false);
+      fillTarget(el.headerMiniAvatar, true);
+
+      el.resetPhotoBtn.hidden = !(CONFIG.allowPhotoUpload && Boolean(state.uploadedPhotoDataUrl));
+    }
+
+    function processAndSavePhotoFile(file) {
+      if (!CONFIG.allowPhotoUpload || !file || !file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const img = new Image();
+        img.onload = function () {
+          const side = Math.min(img.naturalWidth, img.naturalHeight);
+          const sx = Math.floor((img.naturalWidth - side) / 2);
+          const sy = Math.floor((img.naturalHeight - side) / 2);
+
+          const canvas = document.createElement('canvas');
+          canvas.width = 400;
+          canvas.height = 400;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, sx, sy, side, side, 0, 0, 400, 400);
+
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+          state.uploadedPhotoDataUrl = dataUrl;
+          try {
+            localStorage.setItem(STORAGE_KEY_PHOTO, dataUrl);
+          } catch {
+            // ignore storage quota errors gracefully
+          }
+          renderAvatars();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function setupProfilePhotoControls() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_PHOTO);
+        if (saved && saved.startsWith('data:image/')) {
+          state.uploadedPhotoDataUrl = saved;
+        }
+      } catch {
+        // ignore storage errors
+      }
+
+      el.cameraBtn.hidden = !CONFIG.allowPhotoUpload;
+      el.uploadControlsWrap.style.display = CONFIG.allowPhotoUpload ? 'flex' : 'none';
+      if (!CONFIG.allowPhotoUpload) {
+        el.avatarTrigger.classList.remove('upload-enabled');
+      }
+
+      if (CONFIG.allowPhotoUpload) {
+        const openPicker = () => el.photoInput.click();
+        el.cameraBtn.addEventListener('click', openPicker);
+        el.avatarTrigger.addEventListener('click', openPicker);
+        el.photoInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (file) processAndSavePhotoFile(file);
+          el.photoInput.value = '';
+        });
+
+        ['dragenter', 'dragover'].forEach((evt) => {
+          el.profileDropzone.addEventListener(evt, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            el.profileDropzone.classList.add('drag-over');
+          });
+        });
+
+        ['dragleave', 'drop'].forEach((evt) => {
+          el.profileDropzone.addEventListener(evt, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            el.profileDropzone.classList.remove('drag-over');
+          });
+        });
+
+        el.profileDropzone.addEventListener('drop', (e) => {
+          const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          if (file) processAndSavePhotoFile(file);
+        });
+
+        el.resetPhotoBtn.addEventListener('click', () => {
+          state.uploadedPhotoDataUrl = '';
+          try {
+            localStorage.removeItem(STORAGE_KEY_PHOTO);
+          } catch {
+            // ignore
+          }
+          renderAvatars();
+        });
+      }
+
+      renderAvatars();
+    }
+
+    // Sentiment-Aware Phrase Builder in EN & HI
+    function joinList(items, lang, mood) {
+      if (items.length === 0) return '';
+      if (items.length === 1) return items[0];
+      const conj = lang === 'hi' ? ' और ' : mood === 'not_good' ? ' and ' : ' along with ';
+      const comma = ', ';
+      return items.slice(0, -1).join(comma) + conj + items[items.length - 1];
+    }
+
+    function composeQuickReview(mood, topicIds, lang, variant) {
+      if (!mood) return '';
+      const name = CONFIG.businessName;
+      const phrases = topicIds.map((id) => {
+        const topic = TOPICS.find((t) => t.id === id);
+        if (!topic) return '';
+        const pool = topic.phrases[mood][lang];
+        return pool[(variant + topicIds.indexOf(id)) % pool.length];
+      }).filter(Boolean);
+
+      const joined = joinList(phrases, lang, mood);
+
+      if (lang === 'hi') {
+        if (mood === 'good') {
+          if (!joined) {
+            const noTopicHi = [
+              `आज ${name} में खाना खाकर बहुत अच्छा लगा। यहाँ का माहौल और मेहमाननवाज़ी दोनों शानदार थे और मैं यहाँ फिर से आना पसंद करूँगा।`,
+              `${name} में मेरा अनुभव बेहद बढ़िया रहा। खाना ताज़ा था और पूरे अनुभव ने दिन बना दिया।`,
+              `${name} में शानदार समय बिताया! हर चीज़ व्यवस्थित और पसंद आने वाली थी, ज़रूर फिर विज़िट करूँगा।`,
+            ];
+            return noTopicHi[variant % noTopicHi.length];
+          }
+          const withTopicHi = [
+            `आज ${name} में बेहद शानदार अनुभव रहा — खासतौर पर ${joined} ने बहुत प्रभावित किया। कुल मिलाकर एक बेहतरीन विज़िट रही!`,
+            `${name} में खाना खाकर मज़ा आ गया। ${joined} वाकई काबिल-ए-तारीफ था, मैं सभी को यहाँ आने की सलाह दूँगा।`,
+            `${name} की मेरी विज़िट यादगार रही, क्योंकि यहाँ ${joined} लाजवाब रहा। फिर से आने का इंतज़ार रहेगा!`,
+          ];
+          return withTopicHi[variant % withTopicHi.length];
+        }
+
+        if (mood === 'average') {
+          if (!joined) {
+            const noTopicAvgHi = [
+              `${name} में मेरा अनुभव कुल मिलाकर ठीक-ठाक रहा। कुछ चीज़ें अच्छी थीं, हालांकि अनुभव को और बेहतर बनाया जा सकता है।`,
+              `आज ${name} विज़िट किया और अनुभव सामान्य रहा। खाना और सेवा संतोषजनक थे पर थोड़े सुधार की गुंजाइश है।`,
+              `${name} में ठीक समय बिताया — अनुभव बुरा नहीं था, पर थोड़ा और बेहतर हो सकता था।`,
+            ];
+            return noTopicAvgHi[variant % noTopicAvgHi.length];
+          }
+          const withTopicAvgHi = [
+            `${name} में मेरा अनुभव ठीक-ठाक रहा। ${joined} मिला-जुला रहा, हालांकि थोड़ा और ध्यान देने से अनुभव बेहतरीन हो सकता है।`,
+            `आज ${name} गया था — कुल मिलाकर ठीक रहा, जहां ${joined} औसत और संतोषजनक लगा।`,
+            `${name} में साधारण लेकिन ठीक विज़िट रही। ${joined} में हल्का सुधार होने पर अनुभव और अच्छा लगेगा।`,
+          ];
+          return withTopicAvgHi[variant % withTopicAvgHi.length];
+        }
+
+        if (!joined) {
+          const noTopicBadHi = [
+            `${name} में मेरा आज का अनुभव उम्मीद के मुताबिक नहीं रहा। कुल मिलाकर सुधार की काफी गुंजाइश महसूस हुई।`,
+            `इस बार ${name} की विज़िट से थोड़ी निराशा हुई। उम्मीद है आगे सेवा और गुणवत्ता पर बेहतर ध्यान दिया जाएगा।`,
+            `${name} में अनुभव ठीक नहीं रहा — कुछ बुनियादी बातों को बेहतर किया जाए तो ग्राहकों को अच्छा लगेगा।`,
+          ];
+          return noTopicBadHi[variant % noTopicBadHi.length];
+        }
+        const withTopicBadHi = [
+          `${name} में आज का अनुभव निराशाजनक रहा, खासकर ${joined} उम्मीद पर खरा नहीं उतरा। उम्मीद है प्रबंधन इस पर ध्यान देगा।`,
+          `इस बार ${name} विज़िट कर के अच्छा अनुभव नहीं मिला क्योंकि ${joined} में काफी कमी महसूस हुई।`,
+          `${name} में मेरा अनुभव कुछ खास अच्छा नहीं रहा — ${joined} में सुधार की सख्त ज़रूरत लगी।`,
+        ];
+        return withTopicBadHi[variant % withTopicBadHi.length];
+      }
+
+      // English variants
+      if (mood === 'good') {
+        if (!joined) {
+          const noTopicEn = [
+            `Had a wonderful dining experience at ${name}! Everything felt welcoming from start to finish, and I will happily come back again.`,
+            `Really enjoyed my visit to ${name}. Warm hospitality and a great atmosphere made for a memorable meal.`,
+            `${name} delivered a fantastic experience overall. Thoughtful care and delicious food — highly recommended!`,
+          ];
+          return noTopicEn[variant % noTopicEn.length];
+        }
+        const withTopicEn = [
+          `Had a wonderful time dining at ${name}! I especially appreciated the ${joined}. Would definitely love to visit again.`,
+          `Really enjoyed my visit to ${name}, highlighted by ${joined}. Everything came together smoothly for a great meal.`,
+          `${name} exceeded expectations today — loved the ${joined}. Gladly recommending this spot to others!`,
+        ];
+        return withTopicEn[variant % withTopicEn.length];
+      }
+
+      if (mood === 'average') {
+        if (!joined) {
+          const noTopicAvgEn = [
+            `My visit to ${name} was okay overall. A few things went nicely, though there is still room to make the dining experience stronger.`,
+            `Stopped by ${name} recently and had a mixed, average experience. It was alright, just nothing that stood out strongly.`,
+            `Had a decent but fairly ordinary visit at ${name}. With a little more consistency, it could easily be much better.`,
+          ];
+          return noTopicAvgEn[variant % noTopicAvgEn.length];
+        }
+        const withTopicAvgEn = [
+          `Had an okay visit at ${name}. Overall I noticed ${joined}, so there is a bit of room for a smoother experience next time.`,
+          `My experience at ${name} was fairly average, with ${joined}. A few small improvements would elevate the visit nicely.`,
+          `Dined at ${name} recently — an alright experience overall, though ${joined} left some room to improve.`,
+        ];
+        return withTopicAvgEn[variant % withTopicAvgEn.length];
+      }
+
+      if (!joined) {
+        const noTopicBadEn = [
+          `My recent experience at ${name} fell short of what I expected. I hope the team looks into improving the overall consistency.`,
+          `Unfortunately, my visit to ${name} was disappointing this time. A little more attention to guest experience would go a long way.`,
+          `Did not have the best visit at ${name}. Several areas felt off today, and I hope things improve soon.`,
+        ];
+        return noTopicBadEn[variant % noTopicBadEn.length];
+      }
+      const withTopicBadEn = [
+        `Unfortunately, my visit to ${name} was disappointing because ${joined}. Sharing this honestly so the team can improve.`,
+        `My experience at ${name} did not go as hoped — in particular, ${joined}. Hoping to see better attention to these details.`,
+        `Left ${name} feeling underwhelmed this time since ${joined}. Some focus on fixing these issues would really help.`,
+      ];
+      return withTopicBadEn[variant % withTopicBadEn.length];
+    }
+
+    // Typing Animation in Live Preview
+    function renderQuickPreview(animateTyping) {
+      if (state.typingTimer) {
+        clearTimeout(state.typingTimer);
+        state.typingTimer = null;
+      }
+
+      const t = I18N[state.lang];
+      const starsCount = getMoodStarCount(state.mood);
+      const starColor =
+        state.mood === 'good' ? '#0a9396' : state.mood === 'average' ? '#ee9b00' : '#ae2012';
+
+      el.previewStars.innerHTML = '';
+      for (let i = 1; i <= 5; i++) {
+        el.previewStars.appendChild(createStarSvg(i <= starsCount, starColor));
+      }
+
+      if (!state.mood) {
+        state.currentComposedQuickText = '';
+        el.quickPreviewText.className = 'preview-text placeholder';
+        el.quickPreviewText.textContent = t.previewPlaceholder;
+        el.rewordBtn.disabled = true;
+        return;
+      }
+
+      el.rewordBtn.disabled = false;
+      const fullText = composeQuickReview(state.mood, state.selectedTopics, state.lang, state.rewordIndex);
+      state.currentComposedQuickText = fullText;
+      el.quickPreviewText.className = 'preview-text';
+
+      if (!animateTyping) {
+        el.quickPreviewText.textContent = fullText;
+        return;
+      }
+
+      let cursor = 0;
+      el.quickPreviewText.innerHTML = '';
+      const textNode = document.createTextNode('');
+      const caret = document.createElement('span');
+      caret.className = 'typing-caret';
+      el.quickPreviewText.appendChild(textNode);
+      el.quickPreviewText.appendChild(caret);
+
+      function step() {
+        cursor = Math.min(fullText.length, cursor + 3);
+        textNode.textContent = fullText.slice(0, cursor);
+        if (cursor < fullText.length) {
+          state.typingTimer = setTimeout(step, 16);
+        } else {
+          caret.remove();
+          state.typingTimer = null;
+        }
+      }
+
+      step();
+    }
+
+    // Topic Chips Rendering
+    function renderTopicChips() {
+      const unlocked = Boolean(state.mood);
+      el.topicChipsContainer.innerHTML = '';
+
+      TOPICS.forEach((topic) => {
+        const selected = state.selectedTopics.includes(topic.id);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'topic-chip';
+        btn.disabled = !unlocked;
+        btn.setAttribute('aria-pressed', String(selected));
+        btn.textContent = (selected ? '✓ ' : '') + topic[state.lang];
+        btn.addEventListener('click', () => {
+          if (!state.mood) return;
+          if (selected) {
+            state.selectedTopics = state.selectedTopics.filter((id) => id !== topic.id);
+          } else {
+            state.selectedTopics.push(topic.id);
+          }
+          renderTopicChips();
+          renderQuickPreview(true);
+          updateProgressBar();
+        });
+        el.topicChipsContainer.appendChild(btn);
+      });
+    }
+
+    // Write Tab: Stars, Starters, Quality Meter
+    function renderWriteStars() {
+      const t = I18N[state.lang];
+      el.writeStarsRow.innerHTML = '';
+
+      for (let i = 1; i <= 5; i++) {
+        const lit = i <= state.writeRating;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'star-tap-btn' + (lit ? ' lit' : '');
+        btn.setAttribute('role', 'radio');
+        btn.setAttribute('aria-checked', String(state.writeRating === i));
+        btn.setAttribute('aria-label', `${i} star`);
+
+        const ns = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        const path = document.createElementNS(ns, 'path');
+        path.setAttribute(
+          'd',
+          'M12 2L14.9 8.6L22 9.3L16.6 14L18.2 21L12 17.3L5.8 21L7.4 14L2 9.3L9.1 8.6L12 2Z'
+        );
+        path.setAttribute('fill', lit ? '#ee9b00' : '#ffffff');
+        path.setAttribute('stroke', lit ? '#ca6702' : '#005f73');
+        path.setAttribute('stroke-width', '1.6');
+        svg.appendChild(path);
+        btn.appendChild(svg);
+
+        btn.addEventListener('click', () => {
+          state.writeRating = i;
+          renderWriteStars();
+          updateWriteState();
+          updateProgressBar();
+          updateStorefrontStars(true);
+        });
+        el.writeStarsRow.appendChild(btn);
+      }
+
+      el.writeStarCaption.textContent =
+        state.writeRating > 0 ? t.starLabels[state.writeRating] : t.starPrompt;
+    }
+
+    function renderStarterChips() {
+      const t = I18N[state.lang];
+      el.starterChipsContainer.innerHTML = '';
+
+      t.starters.forEach((phrase) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'starter-chip';
+        btn.textContent = '+ ' + phrase.trim();
+        btn.addEventListener('click', () => {
+          const current = el.writeTextarea.value;
+          const needsSpace = current.length > 0 && !/\s$/.test(current);
+          const next = (current + (needsSpace ? ' ' : '') + phrase).slice(0, 500);
+          el.writeTextarea.value = next;
+          state.writeText = next;
+          el.writeTextarea.focus();
+          updateWriteState();
+          updateProgressBar();
+        });
+        el.starterChipsContainer.appendChild(btn);
+      });
+    }
+
+    function updateWriteState() {
+      const t = I18N[state.lang];
+      const len = state.writeText.trim().length;
+      const totalChars = state.writeText.length;
+      el.charCounter.textContent = `${totalChars} / 500`;
+
+      const ready = state.writeRating >= 1 && len >= 10;
+      el.writeSubmitBtn.disabled = !ready;
+
+      let pct = Math.min(100, Math.round((len / 120) * 100));
+      let barColor = '#ae2012';
+      let msg = t.qualityPrompts.needBoth;
+
+      if (len === 0 && state.writeRating === 0) {
+        pct = 0;
+        barColor = '#e9d8a6';
+        msg = t.qualityPrompts.needBoth;
+      } else if (len < 10) {
+        pct = Math.max(12, Math.round((len / 10) * 30));
+        barColor = '#ae2012';
+        msg = state.writeRating === 0 ? t.qualityPrompts.needBoth : t.qualityPrompts.needChars(10 - len);
+      } else if (state.writeRating === 0) {
+        pct = 45;
+        barColor = '#ee9b00';
+        msg = t.qualityPrompts.needRating;
+      } else if (len < 40) {
+        pct = 50;
+        barColor = '#ee9b00';
+        msg = t.qualityPrompts.brief;
+      } else if (len < 100) {
+        pct = 78;
+        barColor = '#0a9396';
+        msg = t.qualityPrompts.helpful;
+      } else {
+        pct = 100;
+        barColor = '#005f73';
+        msg = t.qualityPrompts.detailed;
+      }
+
+      el.qualityBarFill.style.width = pct + '%';
+      el.qualityBarFill.style.backgroundColor = barColor;
+      el.qualityLabel.textContent = msg;
+    }
+
+    // Progress Bar (3 segments)
+    function updateProgressBar() {
+      const t = I18N[state.lang];
+      let step = 1;
+
+      if (!el.thankYouView.hidden) {
+        step = 3;
+      } else if (state.tab === 'quick') {
+        step = state.mood ? 2 : 1;
+      } else {
+        step = state.writeRating >= 1 && state.writeText.trim().length >= 10 ? 2 : 1;
+      }
+
+      el.progressCount.textContent = `${step} / 3`;
+      el.progressLabel.textContent =
+        state.tab === 'quick' ? t.progressQuick[step] : t.progressWrite[step];
+
+      el.segs.forEach((seg, idx) => {
+        const segNum = idx + 1;
+        seg.classList.remove('active', 'done');
+        if (step === 3 || segNum < step) {
+          seg.classList.add('done');
+        } else if (segNum === step) {
+          seg.classList.add('active');
+        }
+      });
+    }
+
+    // Clipboard Copy Helper (HTTPS + file:// safe)
+    function copySyncFallback(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch {
+        return false;
+      }
+    }
+
+    async function copyToClipboard(text) {
+      if (window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch {
+          return copySyncFallback(text);
+        }
+      }
+      return copySyncFallback(text);
+    }
+
+    // Palette-only Canvas Confetti Burst for 4-5 Star Reviews
+    function fireConfetti() {
+      const canvas = el.confettiCanvas;
+      const ctx = canvas.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const colors = [
+        '#005f73', '#0a9396', '#94d2bd', '#e9d8a6',
+        '#ee9b00', '#ca6702', '#bb3e03', '#ae2012', '#9b2226',
+      ];
+
+      const pieces = Array.from({ length: 85 }, () => {
+        const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.4;
+        const speed = 7 + Math.random() * 9;
+        return {
+          x: window.innerWidth * (0.25 + Math.random() * 0.5),
+          y: window.innerHeight * 0.62,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 3,
+          w: 7 + Math.random() * 6,
+          h: 4 + Math.random() * 5,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.25,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          alpha: 1,
+        };
+      });
+
+      const start = performance.now();
+      function frame(now) {
+        const elapsed = now - start;
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+        pieces.forEach((p) => {
+          p.vy += 0.28;
+          p.vx *= 0.99;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vRot;
+          if (elapsed > 1500) {
+            p.alpha = Math.max(0, 1 - (elapsed - 1500) / 1000);
+          }
+
+          ctx.save();
+          ctx.globalAlpha = p.alpha;
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+
+        if (elapsed < 2500) {
+          requestAnimationFrame(frame);
+        } else {
+          ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        }
+      }
+
+      requestAnimationFrame(frame);
+    }
+
+    // Submit Review -> Copy, Confetti (4-5 stars), Thank-You Screen, Open Google in ~1.4s
+    async function handleSubmitReview(text, starsCount) {
+      const t = I18N[state.lang];
+      const copiedOk = await copyToClipboard(text);
+
+      state.submittedReview = text;
+      state.submittedOkClipboard = copiedOk;
+      el.tyFinalReview.textContent = text;
+      el.tySub.textContent = copiedOk ? t.tySub : t.tySubNoClipboard;
+      el.openGoogleBtn.href = CONFIG.googleReviewUrl;
+      el.tyRedirectText.textContent = t.tyOpening;
+
+      el.reviewFormView.hidden = true;
+      el.thankYouView.hidden = false;
+      updateProgressBar();
+
+      if (starsCount >= 4) {
+        fireConfetti();
+      }
+
+      if (state.redirectTimer) clearTimeout(state.redirectTimer);
+      state.redirectTimer = setTimeout(() => {
+        window.open(CONFIG.googleReviewUrl, '_blank', 'noopener,noreferrer');
+        el.tyRedirectText.textContent = I18N[state.lang].tyOpened;
+        state.redirectTimer = null;
+      }, 1400);
+    }
+
+    // Full Language Translation Across Entire Page
+    function applyLanguage(lang) {
+      state.lang = lang;
+      try {
+        localStorage.setItem(STORAGE_KEY_LANG, lang);
+      } catch {
+        // ignore
+      }
+
+      const t = I18N[lang];
+      document.documentElement.lang = lang;
+
+      el.langEn.setAttribute('aria-pressed', String(lang === 'en'));
+      el.langHi.setAttribute('aria-pressed', String(lang === 'hi'));
+
+      el.headerBizName.textContent = CONFIG.businessName;
+      el.profileBizName.textContent = CONFIG.businessName;
+      el.verifiedBadge.setAttribute('title', t.verifiedTitle);
+      el.verifiedBadge.setAttribute('aria-label', t.verifiedTitle);
+      el.categoryLabel.textContent = t.category;
+      el.poweredByLabel.textContent = t.partnerTag;
+      el.photoUploadHint.textContent = t.uploadHint;
+      el.resetPhotoBtn.textContent = t.resetPhoto;
+
+      el.heroWord1.textContent = t.heroWord1;
+      el.heroWord2.textContent = t.heroWord2;
+      el.heroSub.textContent = t.heroSub;
+
+      el.tabQuickLabel.textContent = t.tabQuick;
+      el.tabWriteLabel.textContent = t.tabWrite;
+
+      el.quickMoodTitle.textContent = t.quickMoodTitle;
+      el.quickMoodHint.textContent = t.quickMoodHint;
+      el.moodLabels.good.textContent = t.moods.good;
+      el.moodLabels.average.textContent = t.moods.average;
+      el.moodLabels.not_good.textContent = t.moods.not_good;
+
+      el.quickTopicsTitle.textContent = t.quickTopicsTitle;
+      el.quickTopicsHint.textContent = state.mood ? t.quickTopicsHintUnlocked : t.quickTopicsHintLocked;
+      el.rewordLabel.textContent = t.reword;
+      el.quickCtaLabel.textContent = t.quickCta;
+
+      el.writeRatingTitle.textContent = t.writeRatingTitle;
+      el.writeStartersTitle.textContent = t.writeStartersTitle;
+      el.writeStartersHint.textContent = t.writeStartersHint;
+      el.writeLabel.textContent = t.writeLabel;
+      el.writeTextarea.placeholder = t.writePlaceholder;
+      el.writeCtaLabel.textContent = t.writeCta;
+
+      el.tyTitle.textContent = t.tyTitle;
+      el.tySub.textContent = state.submittedOkClipboard ? t.tySub : t.tySubNoClipboard;
+      el.tyCopiedBadgeText.textContent = t.tyBadge;
+      el.copyAgainLabel.textContent = t.copyAgain;
+      el.openGoogleLabel.textContent = t.openGoogle;
+      el.startOverBtn.textContent = t.startOver;
+
+      if (!el.thankYouView.hidden) {
+        el.tyRedirectText.textContent = state.redirectTimer ? t.tyOpening : t.tyOpened;
+      }
+
+      el.connectTitle.textContent = t.connectTitle;
+      el.connectSub.textContent = t.connectSub;
+      el.instagramLabel.textContent = t.instagramLabel;
+      el.instagramHandle.textContent = formatInstagramHandle(CONFIG.instagramUrl);
+      el.instagramLink.href = CONFIG.instagramUrl;
+      el.footerNote.textContent = t.footer;
+
+      if (!el.quickError.hidden) {
+        el.quickError.textContent = t.quickError;
+      }
+
+      renderTopicChips();
+      renderQuickPreview(false);
+      renderWriteStars();
+      renderStarterChips();
+      updateWriteState();
+      updateProgressBar();
+    }
+
+    // Tab Switcher
+    function setActiveTab(nextTab) {
+      state.tab = nextTab;
+      el.tabsTrack.setAttribute('data-active', nextTab);
+      el.tabQuick.setAttribute('aria-selected', String(nextTab === 'quick'));
+      el.tabWrite.setAttribute('aria-selected', String(nextTab === 'write'));
+      el.panelQuick.hidden = nextTab !== 'quick';
+      el.panelWrite.hidden = nextTab !== 'write';
+
+      if (nextTab === 'quick') {
+        el.body.setAttribute('data-mood', state.mood || 'good');
+      } else if (state.writeRating > 0) {
+        el.body.setAttribute(
+          'data-mood',
+          state.writeRating >= 4 ? 'good' : state.writeRating === 3 ? 'average' : 'not_good'
+        );
+      } else {
+        el.body.setAttribute('data-mood', 'good');
+      }
+
+      updateProgressBar();
+      updateStorefrontStars(false);
+    }
+
+    // Wire Event Listeners & Init
+    function init() {
+      el.langEn.addEventListener('click', () => applyLanguage('en'));
+      el.langHi.addEventListener('click', () => applyLanguage('hi'));
+
+      el.tabQuick.addEventListener('click', () => setActiveTab('quick'));
+      el.tabWrite.addEventListener('click', () => setActiveTab('write'));
+
+      el.moodBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const mood = btn.getAttribute('data-mood');
+          state.mood = mood;
+          state.rewordIndex = 0;
+
+          el.moodBtns.forEach((b) => {
+            const active = b === btn;
+            b.setAttribute('aria-pressed', String(active));
+            b.setAttribute('aria-checked', String(active));
+          });
+
+          el.body.setAttribute('data-mood', mood);
+          el.quickError.hidden = true;
+          el.quickTopicsHint.textContent = I18N[state.lang].quickTopicsHintUnlocked;
+
+          renderTopicChips();
+          renderQuickPreview(true);
+          updateProgressBar();
+          updateStorefrontStars(true);
+        });
+      });
+
+      el.rewordBtn.addEventListener('click', () => {
+        if (!state.mood) return;
+        state.rewordIndex += 1;
+        renderQuickPreview(true);
+      });
+
+      el.quickSubmitBtn.addEventListener('click', () => {
+        const t = I18N[state.lang];
+        if (!state.mood) {
+          el.quickError.textContent = t.quickError;
+          el.quickError.hidden = false;
+          return;
+        }
+        el.quickError.hidden = true;
+        const text =
+          state.currentComposedQuickText ||
+          composeQuickReview(state.mood, state.selectedTopics, state.lang, state.rewordIndex);
+        handleSubmitReview(text, getMoodStarCount(state.mood));
+      });
+
+      el.writeTextarea.addEventListener('input', (e) => {
+        state.writeText = e.target.value;
+        updateWriteState();
+        updateProgressBar();
+      });
+
+      el.writeSubmitBtn.addEventListener('click', () => {
+        const text = state.writeText.trim();
+        if (state.writeRating < 1 || text.length < 10) return;
+        handleSubmitReview(text, state.writeRating);
+      });
+
+      el.copyAgainBtn.addEventListener('click', async () => {
+        if (!state.submittedReview) return;
+        await copyToClipboard(state.submittedReview);
+        const t = I18N[state.lang];
+        el.copyAgainLabel.textContent = t.copiedBtnFlash;
+        setTimeout(() => {
+          el.copyAgainLabel.textContent = I18N[state.lang].copyAgain;
+        }, 1600);
+      });
+
+      el.startOverBtn.addEventListener('click', () => {
+        if (state.redirectTimer) {
+          clearTimeout(state.redirectTimer);
+          state.redirectTimer = null;
+        }
+        state.mood = null;
+        state.selectedTopics = [];
+        state.rewordIndex = 0;
+        state.writeRating = 0;
+        state.writeText = '';
+        state.currentComposedQuickText = '';
+        el.writeTextarea.value = '';
+        el.quickError.hidden = true;
+
+        el.moodBtns.forEach((b) => {
+          b.setAttribute('aria-pressed', 'false');
+          b.setAttribute('aria-checked', 'false');
+        });
+        el.body.setAttribute('data-mood', 'good');
+
+        el.thankYouView.hidden = true;
+        el.reviewFormView.hidden = false;
+        applyLanguage(state.lang);
+        updateStorefrontStars(false);
+      });
+
+      setupProfilePhotoControls();
+      applyLanguage(state.lang);
+      updateStorefrontStars(false);
+    }
+
+    init();
+  </script>
+</body>
+</html>

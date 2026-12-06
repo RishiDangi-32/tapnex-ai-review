@@ -12,6 +12,7 @@ import {
   MAX_KEYWORD_LENGTH,
   normalizeKeywordText,
   normalizePublicAppUrl,
+  validateBusinessImageUrl,
   validateGoogleReviewUrl,
   type BusinessCategory,
   type PlatformSettings,
@@ -260,7 +261,7 @@ async function startServer() {
   const trustProxyEnabled = trustProxySetting !== false;
   app.set('trust proxy', trustProxySetting);
   app.disable('x-powered-by');
-  app.use(express.json({ limit: '32kb' }));
+  app.use(express.json({ limit: '600kb' }));
 
   // Basic security headers compatible with iframe preview
   app.use((_req, res, next) => {
@@ -500,6 +501,18 @@ async function startServer() {
       return;
     }
 
+    const profilePhotoCheck = validateBusinessImageUrl(body.profilePhotoUrl);
+    if (!profilePhotoCheck.valid) {
+      res.status(400).json({ error: profilePhotoCheck.error || 'Invalid profile photo.' });
+      return;
+    }
+
+    const headerPhotoCheck = validateBusinessImageUrl(body.headerPhotoUrl);
+    if (!headerPhotoCheck.valid) {
+      res.status(400).json({ error: headerPhotoCheck.error || 'Invalid header cover photo.' });
+      return;
+    }
+
     let explicitSlug: string | undefined;
     if (body.slug !== undefined && body.slug !== null && body.slug !== '') {
       if (typeof body.slug !== 'string') {
@@ -523,6 +536,8 @@ async function startServer() {
         category: category as BusinessCategory,
         description,
         googleReviewUrl: urlCheck.normalized,
+        profilePhotoUrl: profilePhotoCheck.normalized,
+        headerPhotoUrl: headerPhotoCheck.normalized,
         slug: explicitSlug,
         customKeywords,
         disabledKeywords,
@@ -636,6 +651,24 @@ async function startServer() {
         return;
       }
       patch.connectLinks = connectCheck.config;
+    }
+
+    if (body.profilePhotoUrl !== undefined) {
+      const profilePhotoCheck = validateBusinessImageUrl(body.profilePhotoUrl);
+      if (!profilePhotoCheck.valid) {
+        res.status(400).json({ error: profilePhotoCheck.error || 'Invalid profile photo.' });
+        return;
+      }
+      patch.profilePhotoUrl = profilePhotoCheck.normalized;
+    }
+
+    if (body.headerPhotoUrl !== undefined) {
+      const headerPhotoCheck = validateBusinessImageUrl(body.headerPhotoUrl);
+      if (!headerPhotoCheck.valid) {
+        res.status(400).json({ error: headerPhotoCheck.error || 'Invalid header cover photo.' });
+        return;
+      }
+      patch.headerPhotoUrl = headerPhotoCheck.normalized;
     }
 
     if (body.active !== undefined) {
@@ -968,6 +1001,8 @@ async function startServer() {
           category: business.category,
           description: '',
           googleReviewUrl: '',
+          profilePhotoUrl: business.profilePhotoUrl,
+          headerPhotoUrl: business.headerPhotoUrl,
           slug: business.slug,
           customKeywords: [],
           disabledKeywords: [],
@@ -993,6 +1028,8 @@ async function startServer() {
         category: business.category,
         description: business.description,
         googleReviewUrl: business.googleReviewUrl,
+        profilePhotoUrl: business.profilePhotoUrl,
+        headerPhotoUrl: business.headerPhotoUrl,
         slug: business.slug,
         customKeywords: business.customKeywords,
         disabledKeywords: business.disabledKeywords,

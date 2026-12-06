@@ -86,6 +86,8 @@ interface PgBusinessRow {
   category: string;
   description: string;
   google_review_url: string;
+  profile_photo_url?: string;
+  header_photo_url?: string;
   slug: string;
   custom_keywords: unknown;
   disabled_keywords: unknown;
@@ -299,6 +301,8 @@ function mapBusinessRow(row: PgBusinessRow): BusinessRecord {
     category,
     description: row.description || '',
     googleReviewUrl: row.google_review_url,
+    profilePhotoUrl: row.profile_photo_url || '',
+    headerPhotoUrl: row.header_photo_url || '',
     slug: row.slug,
     customKeywords: keywords,
     disabledKeywords,
@@ -509,6 +513,8 @@ export async function listBusinesses(filters?: {
       b.category,
       b.description,
       b.google_review_url,
+      b.profile_photo_url,
+      b.header_photo_url,
       b.slug,
       b.custom_keywords,
       b.disabled_keywords,
@@ -539,6 +545,8 @@ export async function getBusinessById(id: string): Promise<BusinessRecord | null
       b.category,
       b.description,
       b.google_review_url,
+      b.profile_photo_url,
+      b.header_photo_url,
       b.slug,
       b.custom_keywords,
       b.disabled_keywords,
@@ -568,6 +576,8 @@ export async function getBusinessBySlug(slug: string): Promise<BusinessRecord | 
       b.category,
       b.description,
       b.google_review_url,
+      b.profile_photo_url,
+      b.header_photo_url,
       b.slug,
       b.custom_keywords,
       b.disabled_keywords,
@@ -593,6 +603,8 @@ export async function createBusiness(input: {
   category: BusinessCategory;
   description: string;
   googleReviewUrl: string;
+  profilePhotoUrl?: string;
+  headerPhotoUrl?: string;
   slug?: string;
   customKeywords: string[];
   disabledKeywords?: string[];
@@ -613,9 +625,9 @@ export async function createBusiness(input: {
     await getPostgresPool().query(
       `
       INSERT INTO public.businesses (
-        id, name, category, description, google_review_url, slug,
+        id, name, category, description, google_review_url, profile_photo_url, header_photo_url, slug,
         custom_keywords, disabled_keywords, connect_links, active, created_at, updated_at
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb, $8::jsonb, $9::jsonb, $10, $11, $12)
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::jsonb, $10::jsonb, $11::jsonb, $12, $13, $14)
       `,
       [
         id,
@@ -623,6 +635,8 @@ export async function createBusiness(input: {
         input.category,
         input.description.trim(),
         input.googleReviewUrl.trim(),
+        (input.profilePhotoUrl ?? '').trim(),
+        (input.headerPhotoUrl ?? '').trim(),
         slug,
         JSON.stringify(input.customKeywords),
         JSON.stringify(input.disabledKeywords ?? []),
@@ -653,6 +667,8 @@ export async function updateBusiness(
     category?: BusinessCategory;
     description?: string;
     googleReviewUrl?: string;
+    profilePhotoUrl?: string;
+    headerPhotoUrl?: string;
     customKeywords?: string[];
     disabledKeywords?: string[];
     connectLinks?: ConnectLinksConfig;
@@ -669,6 +685,12 @@ export async function updateBusiness(
     input.description !== undefined ? input.description.trim() : existing.description;
   const nextUrl =
     input.googleReviewUrl !== undefined ? input.googleReviewUrl.trim() : existing.googleReviewUrl;
+  const nextProfilePhoto =
+    input.profilePhotoUrl !== undefined
+      ? input.profilePhotoUrl.trim()
+      : existing.profilePhotoUrl;
+  const nextHeaderPhoto =
+    input.headerPhotoUrl !== undefined ? input.headerPhotoUrl.trim() : existing.headerPhotoUrl;
   const nextKeywords =
     input.customKeywords !== undefined ? input.customKeywords : existing.customKeywords;
   const nextDisabledKeywords =
@@ -685,18 +707,22 @@ export async function updateBusiness(
         category = $2,
         description = $3,
         google_review_url = $4,
-        custom_keywords = $5::jsonb,
-        disabled_keywords = $6::jsonb,
-        connect_links = $7::jsonb,
-        active = $8,
-        updated_at = $9
-    WHERE id = $10
+        profile_photo_url = $5,
+        header_photo_url = $6,
+        custom_keywords = $7::jsonb,
+        disabled_keywords = $8::jsonb,
+        connect_links = $9::jsonb,
+        active = $10,
+        updated_at = $11
+    WHERE id = $12
     `,
     [
       nextName,
       nextCategory,
       nextDescription,
       nextUrl,
+      nextProfilePhoto,
+      nextHeaderPhoto,
       JSON.stringify(nextKeywords),
       JSON.stringify(nextDisabledKeywords),
       JSON.stringify(nextConnectLinks),

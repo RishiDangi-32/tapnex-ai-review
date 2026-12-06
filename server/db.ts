@@ -88,6 +88,12 @@ if (!businessColumns.some((col) => col.name === 'disabled_keywords')) {
 if (!businessColumns.some((col) => col.name === 'connect_links')) {
   db.exec("ALTER TABLE businesses ADD COLUMN connect_links TEXT NOT NULL DEFAULT '{}'");
 }
+if (!businessColumns.some((col) => col.name === 'profile_photo_url')) {
+  db.exec("ALTER TABLE businesses ADD COLUMN profile_photo_url TEXT NOT NULL DEFAULT ''");
+}
+if (!businessColumns.some((col) => col.name === 'header_photo_url')) {
+  db.exec("ALTER TABLE businesses ADD COLUMN header_photo_url TEXT NOT NULL DEFAULT ''");
+}
 
 function todayUtcDate(): string {
   return new Date().toISOString().slice(0, 10);
@@ -120,6 +126,8 @@ interface BusinessRow {
   category: string;
   description: string;
   google_review_url: string;
+  profile_photo_url?: string;
+  header_photo_url?: string;
   slug: string;
   custom_keywords: string;
   disabled_keywords?: string;
@@ -168,6 +176,8 @@ function mapBusinessRow(row: BusinessRow): BusinessRecord {
     category,
     description: row.description || '',
     googleReviewUrl: row.google_review_url,
+    profilePhotoUrl: row.profile_photo_url || '',
+    headerPhotoUrl: row.header_photo_url || '',
     slug: row.slug,
     customKeywords: keywords,
     disabledKeywords,
@@ -370,6 +380,8 @@ export function createBusiness(input: {
   category: BusinessCategory;
   description: string;
   googleReviewUrl: string;
+  profilePhotoUrl?: string;
+  headerPhotoUrl?: string;
   slug?: string;
   customKeywords: string[];
   disabledKeywords?: string[];
@@ -390,8 +402,9 @@ export function createBusiness(input: {
     db.prepare(
       `
       INSERT INTO businesses (
-        id, name, category, description, google_review_url, slug, custom_keywords, disabled_keywords, connect_links, active, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        id, name, category, description, google_review_url, profile_photo_url, header_photo_url,
+        slug, custom_keywords, disabled_keywords, connect_links, active, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `
     ).run(
       id,
@@ -399,6 +412,8 @@ export function createBusiness(input: {
       input.category,
       input.description.trim(),
       input.googleReviewUrl.trim(),
+      (input.profilePhotoUrl ?? '').trim(),
+      (input.headerPhotoUrl ?? '').trim(),
       slug,
       JSON.stringify(input.customKeywords),
       JSON.stringify(input.disabledKeywords ?? []),
@@ -424,6 +439,8 @@ export function updateBusiness(
     category?: BusinessCategory;
     description?: string;
     googleReviewUrl?: string;
+    profilePhotoUrl?: string;
+    headerPhotoUrl?: string;
     customKeywords?: string[];
     disabledKeywords?: string[];
     connectLinks?: ConnectLinksConfig;
@@ -440,6 +457,12 @@ export function updateBusiness(
     input.description !== undefined ? input.description.trim() : existing.description;
   const nextUrl =
     input.googleReviewUrl !== undefined ? input.googleReviewUrl.trim() : existing.googleReviewUrl;
+  const nextProfilePhoto =
+    input.profilePhotoUrl !== undefined
+      ? input.profilePhotoUrl.trim()
+      : existing.profilePhotoUrl;
+  const nextHeaderPhoto =
+    input.headerPhotoUrl !== undefined ? input.headerPhotoUrl.trim() : existing.headerPhotoUrl;
   const nextKeywords =
     input.customKeywords !== undefined ? input.customKeywords : existing.customKeywords;
   const nextDisabledKeywords =
@@ -452,7 +475,7 @@ export function updateBusiness(
   db.prepare(
     `
     UPDATE businesses
-    SET name = ?, category = ?, description = ?, google_review_url = ?, custom_keywords = ?, disabled_keywords = ?, connect_links = ?, active = ?, updated_at = ?
+    SET name = ?, category = ?, description = ?, google_review_url = ?, profile_photo_url = ?, header_photo_url = ?, custom_keywords = ?, disabled_keywords = ?, connect_links = ?, active = ?, updated_at = ?
     WHERE id = ?
   `
   ).run(
@@ -460,6 +483,8 @@ export function updateBusiness(
     nextCategory,
     nextDescription,
     nextUrl,
+    nextProfilePhoto,
+    nextHeaderPhoto,
     JSON.stringify(nextKeywords),
     JSON.stringify(nextDisabledKeywords),
     JSON.stringify(nextConnectLinks),

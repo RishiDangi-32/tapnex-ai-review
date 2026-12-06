@@ -9,6 +9,9 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 const CustomerReviewPage = lazy(() =>
   import('./components/CustomerReviewPage').then((m) => ({ default: m.CustomerReviewPage }))
 );
+const VashtrammReviewPage = lazy(() =>
+  import('./components/VashtrammReviewPage.jsx').then((m) => ({ default: m.VashtrammReviewPage }))
+);
 const AdminAuthScreen = lazy(() =>
   import('./components/AdminAuthScreen').then((m) => ({ default: m.AdminAuthScreen }))
 );
@@ -66,7 +69,7 @@ export default function App() {
   const [editingBusiness, setEditingBusiness] = useState<BusinessRecord | null>(null);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
 
-  const isCustomerRoute = route.type === 'customer';
+  const isCustomerRoute = route.type === 'customer' || route.type === 'vashtramm';
 
   useEffect(() => {
     setOnUnauthorized(() => {
@@ -134,6 +137,16 @@ export default function App() {
       <ErrorBoundary brandName={brandName} resetKey={pathname}>
         <Suspense fallback={<FullPageSpinner />}>
           <CustomerReviewPage slug={route.slug} isPreview={route.isPreview} />
+        </Suspense>
+      </ErrorBoundary>
+    );
+  }
+
+  if (route.type === 'vashtramm') {
+    return (
+      <ErrorBoundary brandName={brandName} resetKey={pathname}>
+        <Suspense fallback={<FullPageSpinner />}>
+          <VashtrammReviewPage />
         </Suspense>
       </ErrorBoundary>
     );

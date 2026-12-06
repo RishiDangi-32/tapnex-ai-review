@@ -21,6 +21,78 @@ export const BUSINESS_CATEGORIES = [
 
 export type BusinessCategory = (typeof BUSINESS_CATEGORIES)[number];
 
+export const BUSINESS_CATEGORY_LABELS_HI: Record<BusinessCategory, string> = {
+  Restaurant: 'रेस्टोरेंट',
+  Cafe: 'कैफ़े',
+  Hotel: 'होटल',
+  Salon: 'सैलून',
+  'Clothing Store': 'कपड़ों की दुकान',
+  'General Store': 'जनरल स्टोर',
+  'Grocery Store': 'किराना स्टोर',
+  'Electronics Store': 'इलेक्ट्रॉनिक्स स्टोर',
+  'Mobile Shop': 'मोबाइल शॉप',
+  'Automobile Service': 'ऑटोमोबाइल सर्विस',
+  Gym: 'जिम',
+  Clinic: 'क्लिनिक',
+  'Travel Agency': 'ट्रैवल एजेंसी',
+  'Educational Institute': 'शैक्षणिक संस्थान',
+  'Real Estate': 'रियल एस्टेट',
+  Other: 'अन्य व्यवसाय',
+};
+
+export function getCategoryDisplayName(
+  category: string,
+  language: SupportedLanguage = 'en'
+): string {
+  if (language === 'hi' && category in BUSINESS_CATEGORY_LABELS_HI) {
+    return BUSINESS_CATEGORY_LABELS_HI[category as BusinessCategory];
+  }
+  return category || (language === 'hi' ? 'व्यवसाय' : 'Business');
+}
+
+export const MAX_BUSINESS_IMAGE_URL_LENGTH = 280_000;
+const SAFE_DATA_IMAGE_RE = /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/i;
+
+export function validateBusinessImageUrl(raw: unknown): {
+  valid: boolean;
+  normalized: string;
+  error?: string;
+} {
+  if (raw === undefined || raw === null) {
+    return { valid: true, normalized: '' };
+  }
+  if (typeof raw !== 'string') {
+    return { valid: false, normalized: '', error: 'Image must be a valid URL or uploaded image.' };
+  }
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return { valid: true, normalized: '' };
+  }
+  if (trimmed.length > MAX_BUSINESS_IMAGE_URL_LENGTH) {
+    return {
+      valid: false,
+      normalized: '',
+      error: 'Uploaded image is too large. Please choose a smaller image.',
+    };
+  }
+  if (SAFE_DATA_IMAGE_RE.test(trimmed)) {
+    return { valid: true, normalized: trimmed };
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:' && trimmed.length <= 1000) {
+      return { valid: true, normalized: parsed.toString() };
+    }
+  } catch {
+    // fall through
+  }
+  return {
+    valid: false,
+    normalized: '',
+    error: 'Image must be an HTTPS URL or an uploaded JPEG/PNG/WebP image.',
+  };
+}
+
 export const SUPPORTED_LANGUAGES = ['en', 'hi'] as const;
 
 export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number];
@@ -668,6 +740,8 @@ export interface BusinessRecord {
   category: BusinessCategory;
   description: string;
   googleReviewUrl: string;
+  profilePhotoUrl: string;
+  headerPhotoUrl: string;
   slug: string;
   customKeywords: string[];
   disabledKeywords: string[];
@@ -685,6 +759,8 @@ export interface PublicBusinessData {
   category: BusinessCategory;
   description: string;
   googleReviewUrl: string;
+  profilePhotoUrl: string;
+  headerPhotoUrl: string;
   slug: string;
   customKeywords: string[];
   disabledKeywords: string[];

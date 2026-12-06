@@ -28,6 +28,8 @@ CREATE TABLE IF NOT EXISTS public.businesses (
   category TEXT NOT NULL,
   description TEXT NOT NULL DEFAULT '',
   google_review_url TEXT NOT NULL,
+  profile_photo_url TEXT NOT NULL DEFAULT '',
+  header_photo_url TEXT NOT NULL DEFAULT '',
   slug TEXT NOT NULL UNIQUE,
   custom_keywords JSONB NOT NULL DEFAULT '[]'::jsonb
     CHECK (jsonb_typeof(custom_keywords) = 'array'),

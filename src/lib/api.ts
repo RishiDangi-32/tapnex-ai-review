@@ -274,6 +274,8 @@ export const api = {
     category: BusinessCategory;
     description: string;
     googleReviewUrl: string;
+    profilePhotoUrl?: string;
+    headerPhotoUrl?: string;
     customKeywords: string[];
     disabledKeywords?: string[];
     connectLinks?: ConnectLinksConfig;
@@ -293,6 +295,8 @@ export const api = {
       category: BusinessCategory;
       description: string;
       googleReviewUrl: string;
+      profilePhotoUrl: string;
+      headerPhotoUrl: string;
       customKeywords: string[];
       disabledKeywords: string[];
       connectLinks: ConnectLinksConfig;

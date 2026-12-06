@@ -224,6 +224,8 @@ export async function createBusiness(input: {
   category: BusinessCategory;
   description: string;
   googleReviewUrl: string;
+  profilePhotoUrl?: string;
+  headerPhotoUrl?: string;
   slug?: string;
   customKeywords: string[];
   disabledKeywords?: string[];
@@ -244,6 +246,8 @@ export async function updateBusiness(
     category?: BusinessCategory;
     description?: string;
     googleReviewUrl?: string;
+    profilePhotoUrl?: string;
+    headerPhotoUrl?: string;
     customKeywords?: string[];
     disabledKeywords?: string[];
     connectLinks?: ConnectLinksConfig;

@@ -34,6 +34,7 @@ export function useLocationPath(): { pathname: string; search: string } {
 
 export type AppRoute =
   | { type: 'customer'; slug: string; isPreview: boolean }
+  | { type: 'vashtramm' }
   | { type: 'admin_overview' }
   | { type: 'admin_businesses' }
   | { type: 'admin_business_detail'; id: string }
@@ -41,6 +42,11 @@ export type AppRoute =
 
 export function parseRoute(pathname: string, search: string): AppRoute {
   const cleanPath = pathname.replace(/\/+$/, '') || '/';
+
+  // Dedicated Vashtramm React + Framer Motion customer experience
+  if (cleanPath.toLowerCase() === '/vashtramm') {
+    return { type: 'vashtramm' };
+  }
 
   // Public customer review URL: /r/:slug
   const customerMatch = cleanPath.match(/^\/r\/([a-zA-Z0-9_-]+)$/);

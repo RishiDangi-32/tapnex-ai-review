@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from 'react';
-import { CheckCircle2, ChevronDown, ChevronUp, Info, Link2, X } from 'lucide-react';
+import { useState, type ChangeEvent, type FormEvent } from 'react';
+import { CheckCircle2, ChevronDown, ChevronUp, ImagePlus, Info, Link2, Trash2, X } from 'lucide-react';
 import {
   createDefaultConnectLinks,
   getActiveCustomerConnectLinks,
@@ -12,11 +12,13 @@ import {
   getBilingualKeywordsForCategory,
   isDirectGoogleReviewUrl,
   normalizeKeywordKey,
+  validateBusinessImageUrl,
   validateGoogleReviewUrl,
   type BusinessCategory,
   type BusinessRecord,
 } from '../../shared/constants';
 import { api, ApiError } from '../lib/api';
+import { cropImageFileToDataUrl } from '../lib/imageCrop';
 import { BusinessKeywordManager } from './BusinessKeywordManager';
 import { ConnectWithUsManager } from './ConnectWithUsManager';
 
@@ -33,6 +35,8 @@ export function BusinessFormModal({ existing, onClose, onSaved }: BusinessFormMo
   const [category, setCategory] = useState<BusinessCategory>(existing?.category ?? 'Restaurant');
   const [description, setDescription] = useState(existing?.description ?? '');
   const [googleReviewUrl, setGoogleReviewUrl] = useState(existing?.googleReviewUrl ?? '');
+  const [profilePhotoUrl, setProfilePhotoUrl] = useState(existing?.profilePhotoUrl ?? '');
+  const [headerPhotoUrl, setHeaderPhotoUrl] = useState(existing?.headerPhotoUrl ?? '');
   const [customKeywords, setCustomKeywords] = useState<string[]>(existing?.customKeywords ?? []);
   const [disabledKeywords, setDisabledKeywords] = useState<string[]>(
     existing?.disabledKeywords ?? []
@@ -104,6 +108,18 @@ export function BusinessFormModal({ existing, onClose, onSaved }: BusinessFormMo
       return;
     }
 
+    const profileCheck = validateBusinessImageUrl(profilePhotoUrl);
+    if (!profileCheck.valid) {
+      setError(profileCheck.error || 'Invalid profile logo photo.');
+      return;
+    }
+
+    const headerCheck = validateBusinessImageUrl(headerPhotoUrl);
+    if (!headerCheck.valid) {
+      setError(headerCheck.error || 'Invalid header cover photo.');
+      return;
+    }
+
     setSubmitting(true);
     try {
       const payload = {
@@ -111,6 +127,8 @@ export function BusinessFormModal({ existing, onClose, onSaved }: BusinessFormMo
         category,
         description: description.trim(),
         googleReviewUrl: urlCheck.normalized,
+        profilePhotoUrl: profileCheck.normalized,
+        headerPhotoUrl: headerCheck.normalized,
         customKeywords,
         disabledKeywords,
         connectLinks: connectCheck.config,
@@ -124,6 +142,29 @@ export function BusinessFormModal({ existing, onClose, onSaved }: BusinessFormMo
       setError(err instanceof ApiError ? err.message : 'Unable to save business.');
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleUploadPhoto = async (
+    e: ChangeEvent<HTMLInputElement>,
+    kind: 'profile' | 'header'
+  ) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const dataUrl =
+        kind === 'profile'
+          ? await cropImageFileToDataUrl(file, 400, 400, 0.85)
+          : await cropImageFileToDataUrl(file, 1000, 320, 0.82);
+      if (kind === 'profile') {
+        setProfilePhotoUrl(dataUrl);
+      } else {
+        setHeaderPhotoUrl(dataUrl);
+      }
+      setError('');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to process image.');
     }
   };
 
@@ -301,6 +342,92 @@ export function BusinessFormModal({ existing, onClose, onSaved }: BusinessFormMo
               ). Also accepts <code className="font-mono">maps.app.goo.gl</code> and{' '}
               <code className="font-mono">maps.google.com</code>.
             </p>
+          </div>
+
+          {/* Customer Page Profile & Header Cover Photos */}
+          <div className="space-y-3 pt-3 border-t border-slate-100">
+            <div>
+              <p className="text-sm font-semibold text-[#101827]">
+                Customer Page Photos <span className="text-xs font-normal text-[#8793A5]">(Optional)</span>
+              </p>
+              <p className="text-xs text-[#4C586B] mt-0.5">
+                Customize the round profile photo and wide header cover banner shown on this business&apos;s customer review page.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              {/* Profile Logo Photo */}
+              <div className="rounded-xl border border-slate-200 bg-[#F5F7FA]/60 p-3.5 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-[#101827]">Profile Logo (1:1)</span>
+                  {profilePhotoUrl && (
+                    <button
+                      type="button"
+                      onClick={() => setProfilePhotoUrl('')}
+                      className="text-xs text-red-600 hover:underline inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                      Remove
+                    </button>
+                  )}
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-full overflow-hidden border border-slate-300 bg-white flex items-center justify-center shrink-0">
+                    {profilePhotoUrl ? (
+                      <img src={profilePhotoUrl} alt="Profile preview" className="w-full h-full object-cover" />
+                    ) : (
+                      <span className="text-sm font-bold text-[#4C586B]">
+                        {(name.trim().charAt(0) || 'B').toUpperCase()}
+                      </span>
+                    )}
+                  </div>
+                  <label className="min-h-[38px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-[#101827] inline-flex items-center gap-1.5 cursor-pointer">
+                    <ImagePlus className="w-3.5 h-3.5 text-[#0E8A9B]" />
+                    <span>{profilePhotoUrl ? 'Change Photo' : 'Upload Logo'}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      hidden
+                      onChange={(e) => handleUploadPhoto(e, 'profile')}
+                    />
+                  </label>
+                </div>
+              </div>
+
+              {/* Header Cover Banner */}
+              <div className="rounded-xl border border-slate-200 bg-[#F5F7FA]/60 p-3.5 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-[#101827]">Header Cover Pic (Banner)</span>
+                  {headerPhotoUrl && (
+                    <button
+                      type="button"
+                      onClick={() => setHeaderPhotoUrl('')}
+                      className="text-xs text-red-600 hover:underline inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                      Remove
+                    </button>
+                  )}
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="w-24 h-12 rounded-lg overflow-hidden border border-slate-300 bg-gradient-to-r from-[#001219] via-[#005f73] to-[#0a9396] flex items-center justify-center shrink-0">
+                    {headerPhotoUrl && (
+                      <img src={headerPhotoUrl} alt="Header banner preview" className="w-full h-full object-cover" />
+                    )}
+                  </div>
+                  <label className="min-h-[38px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-[#101827] inline-flex items-center gap-1.5 cursor-pointer">
+                    <ImagePlus className="w-3.5 h-3.5 text-[#0E8A9B]" />
+                    <span>{headerPhotoUrl ? 'Change Banner' : 'Upload Banner'}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      hidden
+                      onChange={(e) => handleUploadPhoto(e, 'header')}
+                    />
+                  </label>
+                </div>
+              </div>
+            </div>
           </div>
 
           {/* Unified Business-Specific Keyword Management */}

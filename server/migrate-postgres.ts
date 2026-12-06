@@ -23,6 +23,16 @@ export interface SchemaMigrationResult {
   settingsSeeded: string[];
 }
 
+async function ensureBusinessesPhotoColumns(client: {
+  query: (text: string) => Promise<unknown>;
+}): Promise<void> {
+  await client.query(`
+    ALTER TABLE public.businesses
+      ADD COLUMN IF NOT EXISTS profile_photo_url TEXT NOT NULL DEFAULT '',
+      ADD COLUMN IF NOT EXISTS header_photo_url TEXT NOT NULL DEFAULT '';
+  `);
+}
+
 export async function applyPostgresSchema(): Promise<SchemaMigrationResult> {
   if (!fs.existsSync(INIT_SCHEMA_SQL_PATH)) {
     throw new Error(`Schema migration file not found at ${INIT_SCHEMA_SQL_PATH}`);
@@ -34,6 +44,7 @@ export async function applyPostgresSchema(): Promise<SchemaMigrationResult> {
 
   try {
     await client.query(sql);
+    await ensureBusinessesPhotoColumns(client);
 
     // Seed publicAppUrl from APP_URL only if valid and currently empty (never overwrites an existing custom URL)
     const envAppUrl = normalizePublicAppUrl(process.env.APP_URL);
@@ -100,6 +111,12 @@ export async function ensurePostgresSchemaOnStartup(): Promise<{
   }
 
   if (existingTables.length === REQUIRED_TABLES.length) {
+    const colClient = await pool.connect();
+    try {
+      await ensureBusinessesPhotoColumns(colClient);
+    } finally {
+      colClient.release();
+    }
     return {
       connected: true,
       schemaApplied: false,
