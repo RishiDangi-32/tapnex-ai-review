@@ -122,14 +122,14 @@ export function getConnectIconTone(standardKey?: StandardConnectKey): string {
     case 'youtube':
       return 'bg-red-50 text-red-700 border-red-200/80';
     case 'phone':
-      return 'bg-cyan-50 text-[#0E8A9B] border-cyan-200/80';
+      return 'bg-[#3553B8]/10 text-[#3553B8] border-[#629ACD]/35';
     case 'googleMaps':
-      return 'bg-teal-50 text-teal-700 border-teal-200/80';
+      return 'bg-[#90DEC7]/30 text-[#101827] border-[#90DEC7]/80';
     case 'email':
-      return 'bg-slate-100 text-[#101827] border-slate-200';
+      return 'bg-[#EFF2F1] text-[#3553B8] border-[#629ACD]/30';
     case 'website':
     default:
-      return 'bg-[#101827]/[0.06] text-[#101827] border-slate-200';
+      return 'bg-[#3553B8]/10 text-[#101827] border-[#629ACD]/30';
   }
 }
 
@@ -138,6 +138,7 @@ interface ConnectWithUsSectionProps {
   connectLinks?: ConnectLinksConfig;
   language?: SupportedLanguage;
   preview?: boolean;
+  className?: string;
 }
 
 export function ConnectWithUsSection({
@@ -145,6 +146,7 @@ export function ConnectWithUsSection({
   connectLinks,
   language = 'en',
   preview = false,
+  className = '',
 }: ConnectWithUsSectionProps) {
   const activeLinks: ActiveCustomerConnectLink[] = getActiveCustomerConnectLinks(connectLinks);
 
@@ -170,37 +172,40 @@ export function ConnectWithUsSection({
       ? `${businessName} से सीधे जुड़ें`
       : `Stay connected with ${businessName}`;
 
-  const gridClasses =
-    activeLinks.length === 1
+  const gridClasses = preview
+    ? activeLinks.length === 1
       ? 'grid-cols-1'
       : activeLinks.length === 2
         ? 'grid-cols-1 sm:grid-cols-2'
-        : 'grid-cols-2 sm:grid-cols-3';
+        : 'grid-cols-2 sm:grid-cols-3'
+    : activeLinks.length === 1
+      ? 'grid-cols-1'
+      : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2';
 
   return (
     <section
       aria-labelledby={preview ? undefined : 'connect-with-us-heading'}
-      className={
+      className={`${
         preview
           ? 'bg-white border border-slate-200 rounded-xl p-4 sm:p-5 space-y-3.5'
-          : 'bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 space-y-4'
-      }
+          : 'bg-white/95 backdrop-blur-xs border border-[#629ACD]/25 rounded-3xl p-5 sm:p-6 shadow-[0_14px_36px_-18px_rgba(53,83,184,0.14)] space-y-4'
+      } ${className}`}
     >
-      <div className="space-y-1">
+      <div className="space-y-0.5">
         <h2
           id={preview ? undefined : 'connect-with-us-heading'}
           className={
             preview
               ? 'text-sm font-bold text-[#101827] tracking-tight'
-              : 'text-base sm:text-lg font-bold text-[#101827] tracking-tight'
+              : 'text-base font-bold text-[#101827] tracking-tight'
           }
         >
           {heading}
         </h2>
-        <p className="text-xs sm:text-sm text-[#4C586B]">{subtitle}</p>
+        <p className="text-xs text-[#4C586B]">{subtitle}</p>
       </div>
 
-      <div className={`grid ${gridClasses} gap-2.5 sm:gap-3`}>
+      <div className={`grid ${gridClasses} gap-2.5`}>
         {activeLinks.map((link) => {
           const displayLabel =
             language === 'hi' && link.labelHi ? link.labelHi : link.label;
@@ -212,10 +217,14 @@ export function ConnectWithUsSection({
               href={link.href}
               target={link.external ? '_blank' : undefined}
               rel={link.external ? 'noopener noreferrer' : undefined}
-              className="group min-h-[54px] px-3.5 py-3 rounded-xl border border-slate-200 bg-[#F5F7FA]/70 hover:bg-white hover:border-[#35C6D9] hover:shadow-xs transition-all flex items-center gap-3 min-w-0"
+              className={`group min-h-[52px] px-3.5 py-2.5 border transition-all flex items-center gap-3 min-w-0 ${
+                preview
+                  ? 'rounded-xl border-slate-200 bg-[#F5F7FA]/70 hover:bg-white hover:border-[#35C6D9]'
+                  : 'rounded-2xl border-[#629ACD]/25 bg-[#EFF2F1]/65 hover:bg-white hover:border-[#3553B8] hover:shadow-xs'
+              }`}
             >
               <span
-                className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 transition-transform group-hover:scale-[1.03] ${iconTone}`}
+                className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 transition-transform group-hover:scale-[1.04] ${iconTone}`}
               >
                 <ConnectLinkIcon
                   standardKey={link.standardKey}
@@ -223,11 +232,17 @@ export function ConnectWithUsSection({
                   className="w-4 h-4"
                 />
               </span>
-              <span className="text-xs sm:text-sm font-semibold text-[#101827] group-hover:text-[#0E8A9B] transition-colors truncate flex-1">
+              <span
+                className={`text-xs sm:text-sm font-semibold text-[#101827] transition-colors truncate flex-1 ${
+                  preview ? 'group-hover:text-[#0E8A9B]' : 'group-hover:text-[#3553B8]'
+                }`}
+              >
                 {displayLabel}
               </span>
               <ArrowUpRight
-                className="w-3.5 h-3.5 text-[#8793A5] group-hover:text-[#0E8A9B] shrink-0 transition-colors"
+                className={`w-3.5 h-3.5 text-[#8793A5] shrink-0 transition-colors ${
+                  preview ? 'group-hover:text-[#0E8A9B]' : 'group-hover:text-[#3553B8]'
+                }`}
                 aria-hidden="true"
               />
             </a>

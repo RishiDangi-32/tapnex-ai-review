@@ -2,14 +2,26 @@ import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
+  ArrowRight,
+  Briefcase,
   Check,
   Copy,
   ExternalLink,
+  Feather,
+  FileText,
+  Frown,
+  Globe,
   Info,
   Loader2,
+  Meh,
+  MessageCircle,
   PenLine,
   RefreshCw,
+  Smile,
+  Sparkles,
+  Tag,
   Zap,
+  type LucideIcon,
 } from 'lucide-react';
 import {
   getKeywordsForBusiness,
@@ -28,7 +40,20 @@ import {
 } from '../lib/quickReviewTemplates';
 import { navigate } from '../lib/router';
 import { ConnectWithUsSection } from './ConnectWithUsSection';
+import { CategoryBadgeIcon, StorefrontIllustration } from './StorefrontIllustration';
 import { TapnexLogo } from './TapnexLogo';
+
+const RATING_ICON_MAP: Record<QuickExperience, LucideIcon> = {
+  good: Smile,
+  average: Meh,
+  not_good: Frown,
+};
+
+const STYLE_ICON_MAP: Record<ReviewWritingStyle, LucideIcon> = {
+  natural: Sparkles,
+  detailed: FileText,
+  professional: Briefcase,
+};
 
 interface CustomerReviewPageProps {
   slug: string;
@@ -99,7 +124,8 @@ function resolveInitialCustomerLanguage(): SupportedLanguage {
 const UI_COPY: Record<
   SupportedLanguage,
   {
-    heading: string;
+    headingPrefix: string;
+    headingHighlight: string;
     subtitle: string;
     tabQuick: string;
     tabPersonalized: string;
@@ -143,9 +169,9 @@ const UI_COPY: Record<
   }
 > = {
   en: {
-    heading: 'Share Your Experience',
-    subtitle:
-      'Create a quick draft in seconds, or write your own experience in your own words.',
+    headingPrefix: 'Share Your',
+    headingHighlight: 'Experience',
+    subtitle: 'Your feedback helps us improve and serve you better.',
     tabQuick: 'Quick Review',
     tabPersonalized: 'Write My Own Experience',
     quickPrompt: 'How was your experience?',
@@ -194,8 +220,9 @@ const UI_COPY: Record<
       `You are always in full control. Nothing is posted automatically, and your review text is not stored by ${brandName}.`,
   },
   hi: {
-    heading: 'अपना अनुभव साझा करें',
-    subtitle: 'कुछ सेकंड में क्विक ड्राफ्ट बनाएं, या अपने शब्दों में अनुभव लिखें।',
+    headingPrefix: 'अपना अनुभव',
+    headingHighlight: 'साझा करें',
+    subtitle: 'आपकी प्रतिक्रिया हमें और बेहतर सेवा देने में मदद करती है।',
     tabQuick: 'क्विक रिव्यू',
     tabPersonalized: 'अपना अनुभव लिखें',
     quickPrompt: 'आपका अनुभव कैसा रहा?',
@@ -545,20 +572,20 @@ export function CustomerReviewPage({ slug, isPreview = false }: CustomerReviewPa
   // Loading Skeleton
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F5F7FA] flex flex-col">
-        <header className="bg-white border-b border-slate-200 px-5 h-14 flex items-center justify-center">
-          <TapnexLogo compact />
+      <div className="min-h-screen bg-[#EFF2F1] flex flex-col">
+        <header className="bg-white/95 border-b border-[#629ACD]/20 px-5 h-14 sm:h-16 flex items-center justify-center">
+          <TapnexLogo palette="cobalt" compact />
         </header>
         <main className="flex-1 flex items-center justify-center p-6">
-          <div className="w-full max-w-xl bg-white border border-slate-200 rounded-2xl p-7 space-y-4">
-            <div className="h-6 w-48 bg-slate-100 rounded animate-pulse" />
-            <div className="h-4 w-72 bg-slate-100 rounded animate-pulse" />
+          <div className="w-full max-w-xl bg-white border border-[#629ACD]/25 rounded-3xl shadow-sm p-7 space-y-5">
+            <div className="h-6 w-48 bg-[#EFF2F1] rounded-full animate-pulse" />
+            <div className="h-4 w-72 bg-[#EFF2F1] rounded-full animate-pulse" />
             <div className="grid grid-cols-3 gap-3">
-              <div className="h-14 bg-[#F5F7FA] rounded-xl animate-pulse" />
-              <div className="h-14 bg-[#F5F7FA] rounded-xl animate-pulse" />
-              <div className="h-14 bg-[#F5F7FA] rounded-xl animate-pulse" />
+              <div className="h-14 bg-[#EFF2F1] rounded-2xl animate-pulse" />
+              <div className="h-14 bg-[#EFF2F1] rounded-2xl animate-pulse" />
+              <div className="h-14 bg-[#EFF2F1] rounded-2xl animate-pulse" />
             </div>
-            <div className="h-12 w-full bg-slate-200 rounded-xl animate-pulse" />
+            <div className="h-12 w-full bg-[#629ACD]/20 rounded-2xl animate-pulse" />
           </div>
         </main>
       </div>
@@ -568,25 +595,25 @@ export function CustomerReviewPage({ slug, isPreview = false }: CustomerReviewPa
   // Not Found or Network Error
   if (notFound || loadError || !business) {
     return (
-      <div className="min-h-screen bg-[#F5F7FA] flex flex-col">
+      <div className="min-h-screen bg-[#EFF2F1] flex flex-col">
         {isPreview && (
           <div className="bg-[#101827] text-white px-4 py-2 text-xs flex items-center justify-center gap-3">
             <span>Admin Preview</span>
             <button
               type="button"
               onClick={() => navigate('/admin/businesses')}
-              className="text-[#35C6D9] hover:underline inline-flex items-center gap-1 cursor-pointer"
+              className="text-[#90DEC7] hover:underline inline-flex items-center gap-1 cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               Back to Dashboard
             </button>
           </div>
         )}
-        <header className="bg-white border-b border-slate-200 px-5 h-14 flex items-center justify-center">
-          <TapnexLogo brandName={notFoundBrand.brandName} compact />
+        <header className="bg-white/95 border-b border-[#629ACD]/20 px-5 h-14 sm:h-16 flex items-center justify-center">
+          <TapnexLogo brandName={notFoundBrand.brandName} palette="cobalt" compact />
         </header>
         <main className="flex-1 flex items-center justify-center p-5">
-          <div className="w-full max-w-md bg-white border border-slate-200 rounded-2xl p-8 text-center space-y-3">
+          <div className="w-full max-w-md bg-white border border-[#629ACD]/25 rounded-3xl shadow-sm p-8 text-center space-y-3">
             <h1 className="text-xl font-bold text-[#101827]">
               {notFound ? 'Review Link Not Found' : 'Unable to Load Page'}
             </h1>
@@ -600,16 +627,16 @@ export function CustomerReviewPage({ slug, isPreview = false }: CustomerReviewPa
                 <button
                   type="button"
                   onClick={() => setRetryCounter((n) => n + 1)}
-                  className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#101827] hover:bg-[#1A253A] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer"
+                  className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#3553B8] hover:bg-[#2A449C] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <RefreshCw className="w-4 h-4 text-[#35C6D9]" />
+                  <RefreshCw className="w-4 h-4 text-[#90DEC7]" />
                   <span>Try Again</span>
                 </button>
               </div>
             )}
           </div>
         </main>
-        <footer className="py-5 text-center text-xs text-[#8793A5]">
+        <footer className="py-5 text-center text-xs text-[#64748B]">
           {notFoundBrand.brandName} · {notFoundBrand.tagline}
         </footer>
       </div>
@@ -619,26 +646,26 @@ export function CustomerReviewPage({ slug, isPreview = false }: CustomerReviewPa
   // Inactive Business State
   if (!business.active) {
     return (
-      <div className="min-h-screen bg-[#F5F7FA] flex flex-col">
+      <div className="min-h-screen bg-[#EFF2F1] flex flex-col">
         {isPreview && (
           <div className="bg-[#101827] text-white px-4 py-2 text-xs flex items-center justify-center gap-3">
             <span>Admin Preview (Inactive Status)</span>
             <button
               type="button"
               onClick={() => navigate('/admin/businesses')}
-              className="text-[#35C6D9] hover:underline inline-flex items-center gap-1 cursor-pointer"
+              className="text-[#90DEC7] hover:underline inline-flex items-center gap-1 cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               Back to Dashboard
             </button>
           </div>
         )}
-        <header className="bg-white border-b border-slate-200 px-5 h-14 flex items-center justify-center">
-          <TapnexLogo brandName={business.brandName} compact />
+        <header className="bg-white/95 border-b border-[#629ACD]/20 px-5 h-14 sm:h-16 flex items-center justify-center">
+          <TapnexLogo brandName={business.brandName} palette="cobalt" compact />
         </header>
         <main className="flex-1 flex items-center justify-center p-5">
-          <div className="w-full max-w-md bg-white border border-slate-200 rounded-2xl p-8 text-center space-y-3">
-            <p className="text-xs font-medium text-[#4C586B]">{business.name}</p>
+          <div className="w-full max-w-md bg-white border border-[#629ACD]/25 rounded-3xl shadow-sm p-8 text-center space-y-3">
+            <p className="text-xs font-semibold text-[#3553B8]">{business.name}</p>
             <h1 className="text-xl font-bold text-[#101827]">
               Review Page Currently Unavailable
             </h1>
@@ -648,7 +675,7 @@ export function CustomerReviewPage({ slug, isPreview = false }: CustomerReviewPa
             </p>
           </div>
         </main>
-        <footer className="py-5 text-center text-xs text-[#8793A5]">
+        <footer className="py-5 text-center text-xs text-[#64748B]">
           {business.brandName} · {business.tagline}
         </footer>
       </div>
@@ -666,16 +693,63 @@ export function CustomerReviewPage({ slug, isPreview = false }: CustomerReviewPa
   const aiAvailable = Boolean(business.aiAvailable);
   const hasDraft = draftSource !== null;
 
+  const renderTopicChips = (title: string, hint: string) => {
+    if (optionalKeywords.length === 0) return null;
+    return (
+      <div className="space-y-3">
+        <div className="flex items-start gap-2">
+          <Tag className="w-4 h-4 text-[#3553B8] shrink-0 mt-0.5" />
+          <div>
+            <p className="text-sm font-semibold text-[#101827]">{title}</p>
+            <p className="text-xs text-[#4C586B] mt-0.5">{hint}</p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap gap-2" role="group" aria-label={title}>
+          {optionalKeywords.map((kw) => {
+            const selected = selectedKeywords.includes(kw);
+            return (
+              <button
+                key={kw}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => toggleKeyword(kw)}
+                className={`min-h-[40px] px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold border transition-all inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+                  selected
+                    ? 'bg-[#3553B8] border-[#3553B8] text-white shadow-2xs'
+                    : 'bg-[#EFF2F1]/75 border-[#629ACD]/25 text-[#101827] hover:border-[#3553B8]/55 hover:bg-white'
+                }`}
+              >
+                {selected && <Check className="w-3.5 h-3.5 text-[#90DEC7] shrink-0" />}
+                <span>{kw}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
+
   return (
-    <div className="min-h-screen bg-[#F5F7FA] flex flex-col">
+    <div className="min-h-screen bg-[#EFF2F1] flex flex-col relative overflow-x-hidden">
+      {/* Soft Ambient Palette Glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-[#90DEC7]/30 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/3 -right-24 w-[28rem] h-[28rem] rounded-full bg-[#629ACD]/20 blur-3xl"
+      />
+
       {/* Subtle Preview Return Bar (only visible when opened via Admin Preview) */}
       {isPreview && (
-        <div className="bg-[#101827] text-[#F5F7FA] px-4 py-2 text-xs flex items-center justify-between sm:justify-center gap-4">
-          <span className="text-[#8793A5]">Admin Preview · Visits not counted</span>
+        <div className="relative z-30 bg-[#101827] text-[#EFF2F1] px-4 py-2 text-xs flex items-center justify-between sm:justify-center gap-4">
+          <span className="text-[#94A3B8]">Admin Preview · Visits not counted</span>
           <button
             type="button"
             onClick={() => navigate(`/admin/businesses/${business.id}`)}
-            className="text-[#35C6D9] font-medium hover:underline inline-flex items-center gap-1 whitespace-nowrap cursor-pointer"
+            className="text-[#90DEC7] font-medium hover:underline inline-flex items-center gap-1 whitespace-nowrap cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             Return to Business Details
@@ -683,27 +757,28 @@ export function CustomerReviewPage({ slug, isPreview = false }: CustomerReviewPa
         </div>
       )}
 
-      {/* Minimal Universal TAPNEXX Header (Mobile height <= 56px) */}
-      <header className="sticky top-0 z-20 h-14 bg-white/95 backdrop-blur-sm border-b border-slate-200 px-4 sm:px-6">
-        <div className="max-w-3xl mx-auto h-full flex items-center justify-between gap-3">
-          <TapnexLogo brandName={business.brandName} compact />
+      {/* Clean Universal TAPNEXX Header */}
+      <header className="sticky top-0 z-20 h-14 sm:h-16 bg-white/95 backdrop-blur-md border-b border-[#629ACD]/20 px-4 sm:px-6">
+        <div className="max-w-6xl mx-auto h-full flex items-center justify-between gap-3">
+          <TapnexLogo brandName={business.brandName} palette="cobalt" compact />
           <div className="flex items-center gap-2.5 min-w-0">
-            <p className="hidden sm:block text-sm font-semibold text-[#101827] truncate max-w-[200px]">
-              {business.name}
-            </p>
+            <div className="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#EFF2F1] border border-[#629ACD]/25 text-xs font-semibold text-[#101827] max-w-[260px]">
+              <CategoryBadgeIcon category={business.category} className="w-3.5 h-3.5 text-[#3553B8] shrink-0" />
+              <span className="truncate">{business.name}</span>
+            </div>
             {/* Compact Bilingual EN / हिंदी Switcher */}
             <div
               role="group"
               aria-label="Language"
-              className="inline-flex items-center p-0.5 rounded-lg bg-[#F5F7FA] border border-slate-200 shrink-0"
+              className="inline-flex items-center p-0.5 rounded-full bg-[#EFF2F1] border border-[#629ACD]/25 shrink-0"
             >
               <button
                 type="button"
                 aria-pressed={language === 'en'}
                 onClick={() => handleLanguageChange('en')}
-                className={`min-h-[30px] px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                className={`min-h-[32px] px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                   language === 'en'
-                    ? 'bg-[#101827] text-white'
+                    ? 'bg-[#3553B8] text-white shadow-2xs'
                     : 'text-[#4C586B] hover:text-[#101827]'
                 }`}
               >
@@ -713,9 +788,9 @@ export function CustomerReviewPage({ slug, isPreview = false }: CustomerReviewPa
                 type="button"
                 aria-pressed={language === 'hi'}
                 onClick={() => handleLanguageChange('hi')}
-                className={`min-h-[30px] px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                className={`min-h-[32px] px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                   language === 'hi'
-                    ? 'bg-[#101827] text-white'
+                    ? 'bg-[#3553B8] text-white shadow-2xs'
                     : 'text-[#4C586B] hover:text-[#101827]'
                 }`}
               >
@@ -726,545 +801,516 @@ export function CustomerReviewPage({ slug, isPreview = false }: CustomerReviewPa
         </div>
       </header>
 
-      {/* Main Mobile-First Customer Flow */}
-      <main className="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-5">
-        <div className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 lg:p-10 space-y-7">
-          {/* Heading & Subtle Business Context */}
-          <div className="space-y-2">
-            <p className="text-xs font-medium text-[#0E8A9B]">
-              {business.name}
-              <span aria-hidden="true" className="text-slate-300 mx-1.5">·</span>
-              <span className="text-[#4C586B]">{business.category}</span>
-            </p>
-            {business.description.trim() && (
-              <p className="text-xs sm:text-sm text-[#4C586B] leading-relaxed">
-                {business.description.trim()}
-              </p>
-            )}
-            <h1 className="text-2xl sm:text-3xl font-bold text-[#101827] tracking-tight leading-tight">
-              {copy.heading}
-            </h1>
-            <p className="text-sm sm:text-base text-[#4C586B] leading-relaxed">
-              {copy.subtitle}
-            </p>
-          </div>
-
-          {/* Two-Method Selector (Primary: Quick Review | Secondary: Write My Own Experience) */}
-          <div
-            role="tablist"
-            aria-label="Choose review creation method"
-            className="grid grid-cols-2 gap-1.5 p-1 bg-[#F5F7FA] border border-slate-200 rounded-xl"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={method === 'quick'}
-              onClick={() => {
-                setMethod('quick');
-                setGenerateError('');
-              }}
-              className={`min-h-[44px] px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-all whitespace-nowrap cursor-pointer ${
-                method === 'quick'
-                  ? 'bg-[#101827] text-white shadow-xs'
-                  : 'text-[#4C586B] hover:text-[#101827]'
-              }`}
-            >
-              <Zap
-                className={`w-4 h-4 shrink-0 ${
-                  method === 'quick' ? 'text-[#35C6D9]' : 'text-[#8793A5]'
-                }`}
-              />
-              <span>{copy.tabQuick}</span>
-            </button>
-
-            <button
-              type="button"
-              role="tab"
-              aria-selected={method === 'personalized'}
-              onClick={() => {
-                setMethod('personalized');
-                setQuickError('');
-              }}
-              className={`min-h-[44px] px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-all whitespace-nowrap cursor-pointer ${
-                method === 'personalized'
-                  ? 'bg-[#101827] text-white shadow-xs'
-                  : 'text-[#4C586B] hover:text-[#101827]'
-              }`}
-            >
-              <PenLine
-                className={`w-4 h-4 shrink-0 ${
-                  method === 'personalized' ? 'text-[#35C6D9]' : 'text-[#8793A5]'
-                }`}
-              />
-              <span className="truncate">{copy.tabPersonalized}</span>
-            </button>
-          </div>
-
-          {/* =============================================================== */}
-          {/* METHOD 1: QUICK REVIEW (PRIMARY — INSTANT, CLIENT-SIDE ONLY)    */}
-          {/* =============================================================== */}
-          {method === 'quick' && (
-            <div className="space-y-6">
-              {/* Experience Selection */}
-              <div className="space-y-3">
-                <p className="text-base font-semibold text-[#101827]">
-                  {copy.quickPrompt}
-                </p>
-                <div
-                  className="grid grid-cols-3 gap-2.5 sm:gap-3"
-                  role="radiogroup"
-                  aria-label={copy.quickPrompt}
-                >
-                  {quickExperienceOptions.map((opt) => {
-                    const isSelected = quickExperience === opt.id;
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        role="radio"
-                        aria-checked={isSelected}
-                        onClick={() => {
-                          setQuickExperience(opt.id);
-                          setQuickError('');
-                        }}
-                        className={`min-h-[54px] px-3 py-3 rounded-xl border text-sm sm:text-base font-semibold transition-all flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${
-                          isSelected
-                            ? 'bg-[#101827] border-[#101827] text-white shadow-xs'
-                            : 'bg-white border-slate-300 text-[#101827] hover:border-[#35C6D9] hover:bg-[#F5F7FA]'
-                        }`}
-                      >
-                        {isSelected && (
-                          <Check className="w-4 h-4 text-[#35C6D9] shrink-0" />
-                        )}
-                        <span>{opt.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Optional Business-Specific Topic Chips */}
-              {optionalKeywords.length > 0 && (
-                <div className="space-y-3">
-                  <div>
-                    <p className="text-xs font-semibold text-[#101827]">
-                      {copy.quickTopicsTitle}
-                    </p>
-                    <p className="text-xs text-[#4C586B] mt-0.5">
-                      {copy.quickTopicsHint}
-                    </p>
-                  </div>
-
-                  <div className="flex flex-wrap gap-2" role="group" aria-label={copy.quickTopicsTitle}>
-                    {optionalKeywords.map((kw) => {
-                      const selected = selectedKeywords.includes(kw);
-                      return (
-                        <button
-                          key={kw}
-                          type="button"
-                          aria-pressed={selected}
-                          onClick={() => toggleKeyword(kw)}
-                          className={`min-h-[42px] px-3.5 py-2 rounded-lg text-sm font-medium border transition-colors whitespace-nowrap cursor-pointer ${
-                            selected
-                              ? 'bg-[#101827] border-[#101827] text-white'
-                              : 'bg-white border-slate-200 text-[#101827] hover:border-[#35C6D9] hover:bg-[#F5F7FA]'
-                          }`}
-                        >
-                          {selected && (
-                            <Check className="w-3.5 h-3.5 text-[#35C6D9] inline-block mr-1.5 -mt-0.5" />
-                          )}
-                          {kw}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {quickError && (
-                <div
-                  role="alert"
-                  className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 flex items-center gap-2.5 text-sm text-red-700"
-                >
-                  <AlertCircle className="w-4 h-4 shrink-0" />
-                  <span>{quickError}</span>
-                </div>
-              )}
-
-              {/* Instant Client-Side CTA */}
-              <div className="space-y-3">
-                <button
-                  type="button"
-                  onClick={() => handleCreateQuickReview()}
-                  className="w-full min-h-[54px] px-6 py-3.5 rounded-xl bg-[#101827] hover:bg-[#1A253A] active:scale-[0.99] text-white text-sm sm:text-base font-bold tracking-wide transition-all inline-flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <Zap className="w-4 h-4 text-[#35C6D9] shrink-0" />
-                  <span>{copy.quickCta}</span>
-                </button>
-
-                <div className="text-center">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMethod('personalized');
-                      setQuickError('');
-                    }}
-                    className="text-xs sm:text-sm font-medium text-[#4C586B] hover:text-[#101827] py-1.5 underline underline-offset-4 decoration-slate-300 hover:decoration-[#35C6D9] transition-colors cursor-pointer"
-                  >
-                    {copy.quickSwitchLink}
-                  </button>
-                </div>
-              </div>
+      {/* Main Responsive Layout: Split Hero + Card on Desktop, Focused Vertical Stack on Mobile */}
+      <main className="relative z-10 flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 lg:py-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-x-10 lg:gap-y-6 items-start">
+          {/* Left Hero Column (Universal Category Badge, Heading & Desktop Storefront Illustration) */}
+          <section className="lg:col-span-5 space-y-5 lg:space-y-6">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#629ACD]/30 shadow-2xs max-w-full">
+              <span className="w-6 h-6 rounded-full bg-[#3553B8]/10 text-[#3553B8] flex items-center justify-center shrink-0">
+                <CategoryBadgeIcon category={business.category} className="w-3.5 h-3.5" />
+              </span>
+              <span className="text-xs sm:text-sm font-bold text-[#101827] truncate">
+                {business.name}
+              </span>
+              <span aria-hidden="true" className="text-[#629ACD]">·</span>
+              <span className="text-xs font-medium text-[#4C586B] whitespace-nowrap">
+                {business.category}
+              </span>
             </div>
-          )}
 
-          {/* =============================================================== */}
-          {/* METHOD 2: PERSONALIZED AI REVIEW (SECONDARY — GEMINI ON DEMAND) */}
-          {/* =============================================================== */}
-          {method === 'personalized' && (
-            <div className="space-y-6">
-              {!aiAvailable && (
-                <div
-                  role="status"
-                  className="rounded-xl bg-[#F5F7FA] border border-slate-200 px-4 py-3 flex items-start gap-2.5 text-xs sm:text-sm text-[#4C586B]"
-                >
-                  <Info className="w-4 h-4 text-[#0E8A9B] shrink-0 mt-0.5" />
-                  <p className="leading-relaxed">{copy.aiUnavailableNotice}</p>
-                </div>
+            <div className="space-y-3">
+              <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-extrabold text-[#101827] tracking-tight leading-[1.12]">
+                {copy.headingPrefix}{' '}
+                <span className="text-[#3553B8] lg:block">{copy.headingHighlight}</span>
+              </h1>
+              <p className="text-sm sm:text-base text-[#4C586B] leading-relaxed max-w-md">
+                {copy.subtitle}
+              </p>
+              {business.description.trim() && (
+                <p className="text-xs sm:text-sm text-[#4C586B] bg-white/80 border border-[#629ACD]/25 rounded-2xl px-4 py-2.5 leading-relaxed max-w-md">
+                  {business.description.trim()}
+                </p>
               )}
+            </div>
 
-              <div className="space-y-2">
-                <label
-                  htmlFor="customer-experience"
-                  className="block text-sm font-semibold text-[#101827]"
-                >
-                  {copy.personalLabel}
-                </label>
-                <textarea
-                  id="customer-experience"
-                  rows={5}
-                  maxLength={2000}
-                  value={experienceText}
-                  onChange={(e) => {
-                    setExperienceText(e.target.value);
-                    if (generateError) setGenerateError('');
-                  }}
-                  placeholder={copy.personalPlaceholder}
-                  className="w-full rounded-xl border border-slate-300 bg-[#F5F7FA]/60 focus:bg-white px-4 py-3.5 text-base text-[#101827] placeholder:text-[#8793A5] leading-relaxed focus:outline-none focus:border-[#35C6D9] focus:ring-2 focus:ring-[#35C6D9]/25 transition resize-y min-h-[136px]"
+            <div className="hidden lg:block pt-1">
+              <StorefrontIllustration category={business.category} businessName={business.name} />
+            </div>
+          </section>
+
+          {/* Right Interactive Review Card (Spans 2 rows on Desktop so Connect With Us sits cleanly under Illustration) */}
+          <div className="lg:col-span-7 lg:row-span-2 bg-white border border-[#629ACD]/25 rounded-3xl shadow-[0_16px_44px_-16px_rgba(53,83,184,0.16)] p-5 sm:p-7 lg:p-8 space-y-6">
+            {/* Two-Method Selector (Primary: Quick Review | Secondary: Write My Own Experience) */}
+            <div
+              role="tablist"
+              aria-label="Choose review creation method"
+              className="grid grid-cols-2 gap-1.5 p-1.5 bg-[#EFF2F1] border border-[#629ACD]/20 rounded-2xl"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={method === 'quick'}
+                onClick={() => {
+                  setMethod('quick');
+                  setGenerateError('');
+                }}
+                className={`min-h-[46px] px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-all whitespace-nowrap cursor-pointer ${
+                  method === 'quick'
+                    ? 'bg-[#3553B8] text-white shadow-sm'
+                    : 'text-[#4C586B] hover:text-[#101827]'
+                }`}
+              >
+                <Zap
+                  className={`w-4 h-4 shrink-0 ${
+                    method === 'quick' ? 'text-[#90DEC7]' : 'text-[#629ACD]'
+                  }`}
                 />
-                <div className="flex items-center justify-between text-xs text-[#8793A5]">
-                  <span>{aiAvailable ? copy.personalLangHint : copy.personalDirectLangHint}</span>
-                  <span className="tabular-nums shrink-0 ml-2">{experienceText.length}/2000</span>
-                </div>
-              </div>
+                <span className="truncate">{copy.tabQuick}</span>
+              </button>
 
-              {/* Optional Business-Specific Topic Chips (used when AI assists phrasing) */}
-              {aiAvailable && optionalKeywords.length > 0 && (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={method === 'personalized'}
+                onClick={() => {
+                  setMethod('personalized');
+                  setQuickError('');
+                }}
+                className={`min-h-[46px] px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-all whitespace-nowrap cursor-pointer ${
+                  method === 'personalized'
+                    ? 'bg-[#3553B8] text-white shadow-sm'
+                    : 'text-[#4C586B] hover:text-[#101827]'
+                }`}
+              >
+                <PenLine
+                  className={`w-4 h-4 shrink-0 ${
+                    method === 'personalized' ? 'text-[#90DEC7]' : 'text-[#629ACD]'
+                  }`}
+                />
+                <span className="truncate">{copy.tabPersonalized}</span>
+              </button>
+            </div>
+
+            {/* =============================================================== */}
+            {/* METHOD 1: QUICK REVIEW (PRIMARY — INSTANT, CLIENT-SIDE ONLY)    */}
+            {/* =============================================================== */}
+            {method === 'quick' && (
+              <div className="space-y-6">
+                {/* Experience Selection */}
                 <div className="space-y-3">
-                  <div>
-                    <p className="text-xs font-semibold text-[#101827]">
-                      {copy.personalTopicsTitle}
-                    </p>
-                    <p className="text-xs text-[#4C586B] mt-0.5">
-                      {copy.personalTopicsHint}
-                    </p>
-                  </div>
-
-                  <div className="flex flex-wrap gap-2" role="group" aria-label={copy.personalTopicsTitle}>
-                    {optionalKeywords.map((kw) => {
-                      const selected = selectedKeywords.includes(kw);
-                      return (
-                        <button
-                          key={kw}
-                          type="button"
-                          aria-pressed={selected}
-                          onClick={() => toggleKeyword(kw)}
-                          className={`min-h-[42px] px-3.5 py-2 rounded-lg text-sm font-medium border transition-colors whitespace-nowrap cursor-pointer ${
-                            selected
-                              ? 'bg-[#101827] border-[#101827] text-white'
-                              : 'bg-white border-slate-200 text-[#101827] hover:border-[#35C6D9] hover:bg-[#F5F7FA]'
-                          }`}
-                        >
-                          {selected && (
-                            <Check className="w-3.5 h-3.5 text-[#35C6D9] inline-block mr-1.5 -mt-0.5" />
-                          )}
-                          {kw}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {/* Writing Style Selector (Natural, Detailed, Professional) */}
-              {aiAvailable && (
-                <div className="space-y-2.5">
-                  <div>
-                    <p className="text-xs font-semibold text-[#101827]">{copy.writingStyleTitle}</p>
-                    <p className="text-xs text-[#4C586B] mt-0.5">
-                      {styleOptions.find((s) => s.id === reviewStyle)?.description}
+                  <div className="flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-[#3553B8] shrink-0" />
+                    <p className="text-sm sm:text-base font-semibold text-[#101827]">
+                      {copy.quickPrompt}
                     </p>
                   </div>
                   <div
-                    className="grid grid-cols-3 gap-2"
+                    className="grid grid-cols-3 gap-2 sm:gap-3"
                     role="radiogroup"
-                    aria-label={copy.writingStyleTitle}
+                    aria-label={copy.quickPrompt}
                   >
-                    {styleOptions.map((opt) => {
-                      const isSelected = reviewStyle === opt.id;
+                    {quickExperienceOptions.map((opt) => {
+                      const isSelected = quickExperience === opt.id;
+                      const RatingIcon = RATING_ICON_MAP[opt.id];
                       return (
                         <button
                           key={opt.id}
                           type="button"
                           role="radio"
                           aria-checked={isSelected}
-                          onClick={() => setReviewStyle(opt.id)}
-                          className={`min-h-[46px] px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold transition-all inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${
+                          onClick={() => {
+                            setQuickExperience(opt.id);
+                            setQuickError('');
+                          }}
+                          className={`min-h-[58px] px-2 sm:px-3.5 py-3 rounded-2xl border text-xs sm:text-sm font-semibold transition-all flex flex-col sm:flex-row items-center justify-center gap-1.5 cursor-pointer ${
                             isSelected
-                              ? 'bg-[#101827] border-[#101827] text-white shadow-xs'
-                              : 'bg-white border-slate-300 text-[#101827] hover:border-[#35C6D9] hover:bg-[#F5F7FA]'
+                              ? 'bg-[#3553B8] border-[#3553B8] text-white shadow-sm'
+                              : 'bg-[#EFF2F1]/75 border-[#629ACD]/25 text-[#101827] hover:border-[#3553B8]/55 hover:bg-white'
                           }`}
                         >
-                          {isSelected && (
-                            <Check className="w-3.5 h-3.5 text-[#35C6D9] shrink-0" />
+                          {isSelected ? (
+                            <Check className="w-4 h-4 text-[#90DEC7] shrink-0" />
+                          ) : (
+                            <RatingIcon className="w-4 h-4 text-[#629ACD] shrink-0" />
                           )}
-                          <span>{opt.label}</span>
+                          <span className="leading-tight text-center">{opt.label}</span>
                         </button>
                       );
                     })}
                   </div>
                 </div>
-              )}
 
-              {generateError && (
-                <div
-                  role="alert"
-                  className="rounded-xl bg-red-50 border border-red-200 px-4 py-3.5 flex items-start gap-2.5 text-sm text-red-700"
-                >
-                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                  <div className="space-y-1.5">
-                    <p>{generateError}</p>
-                    {aiAvailable && experienceText.trim().length >= 10 && (
-                      <button
-                        type="button"
-                        onClick={handleUseOwnWords}
-                        className="text-xs font-semibold text-[#101827] underline underline-offset-2 cursor-pointer"
-                      >
-                        {copy.useOwnWordsFallback}
-                      </button>
-                    )}
+                {/* Optional Business-Specific Topic Chips */}
+                {renderTopicChips(copy.quickTopicsTitle, copy.quickTopicsHint)}
+
+                {quickError && (
+                  <div
+                    role="alert"
+                    className="rounded-2xl bg-red-50 border border-red-200 px-4 py-3 flex items-center gap-2.5 text-sm text-red-700"
+                  >
+                    <AlertCircle className="w-4 h-4 shrink-0" />
+                    <span>{quickError}</span>
                   </div>
-                </div>
-              )}
-
-              {aiAvailable ? (
-                <div className="space-y-2.5">
-                  <button
-                    type="button"
-                    disabled={generating}
-                    onClick={() => handleGenerateAiReview(false)}
-                    className="w-full min-h-[54px] px-6 py-3.5 rounded-xl bg-[#101827] hover:bg-[#1A253A] active:scale-[0.99] text-white text-sm sm:text-base font-bold tracking-wide transition-all disabled:opacity-65 inline-flex items-center justify-center gap-2.5 cursor-pointer"
-                  >
-                    {generating ? (
-                      <>
-                        <Loader2 className="w-5 h-5 text-[#35C6D9] animate-spin" />
-                        <span>{copy.generatingCta}</span>
-                      </>
-                    ) : (
-                      <span>{copy.generateCta}</span>
-                    )}
-                  </button>
-
-                  {experienceText.trim().length >= 10 && (
-                    <div className="text-center">
-                      <button
-                        type="button"
-                        onClick={handleUseOwnWords}
-                        className="text-xs font-medium text-[#4C586B] hover:text-[#101827] py-1.5 cursor-pointer"
-                      >
-                        {copy.skipAiLink}
-                      </button>
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={handleUseOwnWords}
-                  className="w-full min-h-[54px] px-6 py-3.5 rounded-xl bg-[#101827] hover:bg-[#1A253A] active:scale-[0.99] text-white text-sm sm:text-base font-bold tracking-wide transition-all inline-flex items-center justify-center gap-2.5 cursor-pointer"
-                >
-                  <PenLine className="w-4 h-4 text-[#35C6D9] shrink-0" />
-                  <span>{copy.useWordsCta}</span>
-                </button>
-              )}
-            </div>
-          )}
-
-          {/* =============================================================== */}
-          {/* SHARED REVIEW DRAFT & FINAL COPY + OPEN GOOGLE ACTION           */}
-          {/* =============================================================== */}
-          {hasDraft && (
-            <div
-              ref={draftSectionRef}
-              className="pt-7 border-t border-slate-200 space-y-5"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <h2 className="text-base sm:text-lg font-bold text-[#101827]">
-                    {copy.editReviewTitle}
-                  </h2>
-                  <p className="text-xs text-[#4C586B] mt-0.5">
-                    {showOptionalDetailHint ? copy.editHintOptional : copy.editHintDefault}
-                  </p>
-                </div>
-
-                {draftSource === 'quick' && quickExperience && (
-                  <button
-                    type="button"
-                    onClick={handleCycleQuickPhrasing}
-                    className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[#F5F7FA] hover:bg-slate-200/70 border border-slate-200 text-xs font-medium text-[#101827] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    <RefreshCw className="w-3.5 h-3.5 text-[#0E8A9B]" />
-                    {copy.rephraseBtn}
-                  </button>
                 )}
 
-                {draftSource === 'ai' && aiAvailable && (
+                {/* Instant Client-Side CTA */}
+                <div className="space-y-3">
                   <button
                     type="button"
-                    disabled={generating}
-                    onClick={() => handleGenerateAiReview(true)}
-                    className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[#F5F7FA] hover:bg-slate-200/70 border border-slate-200 text-xs font-medium text-[#101827] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-50 cursor-pointer"
+                    onClick={() => handleCreateQuickReview()}
+                    className="w-full min-h-[54px] px-6 py-3.5 rounded-2xl bg-[#3553B8] hover:bg-[#2A449C] active:scale-[0.99] text-white text-sm sm:text-base font-bold tracking-wide transition-all inline-flex items-center justify-center gap-2.5 shadow-sm shadow-[#3553B8]/25 cursor-pointer"
                   >
-                    <RefreshCw
-                      className={`w-3.5 h-3.5 text-[#0E8A9B] ${generating ? 'animate-spin' : ''}`}
-                    />
-                    {generating ? copy.regeneratingBtn : copy.regenerateBtn}
+                    <Zap className="w-4 h-4 text-[#90DEC7] shrink-0" />
+                    <span>{copy.quickCta}</span>
+                    <ArrowRight className="w-4 h-4 text-[#90DEC7] shrink-0" />
+                  </button>
+
+                  <div className="text-center">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMethod('personalized');
+                        setQuickError('');
+                      }}
+                      className="text-xs sm:text-sm font-medium text-[#4C586B] hover:text-[#3553B8] py-1.5 underline underline-offset-4 decoration-[#629ACD]/50 hover:decoration-[#3553B8] transition-colors cursor-pointer"
+                    >
+                      {copy.quickSwitchLink}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* =============================================================== */}
+            {/* METHOD 2: PERSONALIZED AI REVIEW (SECONDARY — GEMINI ON DEMAND) */}
+            {/* =============================================================== */}
+            {method === 'personalized' && (
+              <div className="space-y-6">
+                {!aiAvailable && (
+                  <div
+                    role="status"
+                    className="rounded-2xl bg-[#EFF2F1] border border-[#629ACD]/30 px-4 py-3 flex items-start gap-2.5 text-xs sm:text-sm text-[#4C586B]"
+                  >
+                    <Info className="w-4 h-4 text-[#3553B8] shrink-0 mt-0.5" />
+                    <p className="leading-relaxed">{copy.aiUnavailableNotice}</p>
+                  </div>
+                )}
+
+                <div className="space-y-2.5">
+                  <label
+                    htmlFor="customer-experience"
+                    className="flex items-center gap-2 text-sm font-semibold text-[#101827]"
+                  >
+                    <MessageCircle className="w-4 h-4 text-[#3553B8] shrink-0" />
+                    <span>{copy.personalLabel}</span>
+                  </label>
+                  <textarea
+                    id="customer-experience"
+                    rows={5}
+                    maxLength={2000}
+                    value={experienceText}
+                    onChange={(e) => {
+                      setExperienceText(e.target.value);
+                      if (generateError) setGenerateError('');
+                    }}
+                    placeholder={copy.personalPlaceholder}
+                    className="w-full rounded-2xl border border-[#629ACD]/35 bg-[#EFF2F1]/55 focus:bg-white px-4 py-3.5 text-base text-[#101827] placeholder:text-[#64748B] leading-relaxed focus:outline-none focus:border-[#3553B8] focus:ring-2 focus:ring-[#3553B8]/20 transition resize-y min-h-[136px]"
+                  />
+                  <div className="flex items-center justify-between gap-2 text-xs text-[#64748B]">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Globe className="w-3.5 h-3.5 text-[#629ACD] shrink-0" />
+                      <span>{aiAvailable ? copy.personalLangHint : copy.personalDirectLangHint}</span>
+                    </span>
+                    <span className="tabular-nums shrink-0">{experienceText.length}/2000</span>
+                  </div>
+                </div>
+
+                {/* Optional Business-Specific Topic Chips (used when AI assists phrasing) */}
+                {aiAvailable && renderTopicChips(copy.personalTopicsTitle, copy.personalTopicsHint)}
+
+                {/* Writing Style Selector (Natural, Detailed, Professional) */}
+                {aiAvailable && (
+                  <div className="space-y-3">
+                    <div className="flex items-start gap-2">
+                      <Feather className="w-4 h-4 text-[#3553B8] shrink-0 mt-0.5" />
+                      <div>
+                        <p className="text-sm font-semibold text-[#101827]">{copy.writingStyleTitle}</p>
+                        <p className="text-xs text-[#4C586B] mt-0.5">
+                          {styleOptions.find((s) => s.id === reviewStyle)?.description}
+                        </p>
+                      </div>
+                    </div>
+                    <div
+                      className="grid grid-cols-3 gap-2 sm:gap-2.5"
+                      role="radiogroup"
+                      aria-label={copy.writingStyleTitle}
+                    >
+                      {styleOptions.map((opt) => {
+                        const isSelected = reviewStyle === opt.id;
+                        const StyleIcon = STYLE_ICON_MAP[opt.id];
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            role="radio"
+                            aria-checked={isSelected}
+                            onClick={() => setReviewStyle(opt.id)}
+                            className={`min-h-[48px] px-2 sm:px-3 py-2.5 rounded-2xl border text-xs sm:text-sm font-semibold transition-all inline-flex flex-col sm:flex-row items-center justify-center gap-1.5 cursor-pointer ${
+                              isSelected
+                                ? 'bg-[#3553B8] border-[#3553B8] text-white shadow-sm'
+                                : 'bg-white border-[#629ACD]/30 text-[#101827] hover:border-[#3553B8]/55 hover:bg-[#EFF2F1]/60'
+                            }`}
+                          >
+                            {isSelected ? (
+                              <Check className="w-3.5 h-3.5 text-[#90DEC7] shrink-0" />
+                            ) : (
+                              <StyleIcon className="w-3.5 h-3.5 text-[#629ACD] shrink-0" />
+                            )}
+                            <span className="leading-tight text-center">{opt.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {generateError && (
+                  <div
+                    role="alert"
+                    className="rounded-2xl bg-red-50 border border-red-200 px-4 py-3.5 flex items-start gap-2.5 text-sm text-red-700"
+                  >
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                    <div className="space-y-1.5">
+                      <p>{generateError}</p>
+                      {aiAvailable && experienceText.trim().length >= 10 && (
+                        <button
+                          type="button"
+                          onClick={handleUseOwnWords}
+                          className="text-xs font-semibold text-[#3553B8] underline underline-offset-2 cursor-pointer"
+                        >
+                          {copy.useOwnWordsFallback}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {aiAvailable ? (
+                  <div className="space-y-2.5">
+                    <button
+                      type="button"
+                      disabled={generating}
+                      onClick={() => handleGenerateAiReview(false)}
+                      className="w-full min-h-[54px] px-6 py-3.5 rounded-2xl bg-[#3553B8] hover:bg-[#2A449C] active:scale-[0.99] text-white text-sm sm:text-base font-bold tracking-wide transition-all disabled:opacity-65 inline-flex items-center justify-center gap-2.5 shadow-sm shadow-[#3553B8]/25 cursor-pointer"
+                    >
+                      {generating ? (
+                        <>
+                          <Loader2 className="w-5 h-5 text-[#90DEC7] animate-spin" />
+                          <span>{copy.generatingCta}</span>
+                        </>
+                      ) : (
+                        <>
+                          <Sparkles className="w-4 h-4 text-[#90DEC7] shrink-0" />
+                          <span>{copy.generateCta}</span>
+                          <ArrowRight className="w-4 h-4 text-[#90DEC7] shrink-0" />
+                        </>
+                      )}
+                    </button>
+
+                    {experienceText.trim().length >= 10 && (
+                      <div className="text-center">
+                        <button
+                          type="button"
+                          onClick={handleUseOwnWords}
+                          className="text-xs font-medium text-[#4C586B] hover:text-[#3553B8] py-1.5 cursor-pointer"
+                        >
+                          {copy.skipAiLink}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleUseOwnWords}
+                    className="w-full min-h-[54px] px-6 py-3.5 rounded-2xl bg-[#3553B8] hover:bg-[#2A449C] active:scale-[0.99] text-white text-sm sm:text-base font-bold tracking-wide transition-all inline-flex items-center justify-center gap-2.5 shadow-sm shadow-[#3553B8]/25 cursor-pointer"
+                  >
+                    <PenLine className="w-4 h-4 text-[#90DEC7] shrink-0" />
+                    <span>{copy.useWordsCta}</span>
+                    <ArrowRight className="w-4 h-4 text-[#90DEC7] shrink-0" />
                   </button>
                 )}
               </div>
+            )}
 
-              <textarea
-                ref={draftTextareaRef}
-                aria-label={copy.editReviewTitle}
-                rows={5}
-                value={draft}
-                onChange={(e) => {
-                  setDraft(e.target.value);
-                  if (draftError) setDraftError('');
-                  if (actionState !== 'idle') setActionState('idle');
-                }}
-                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-base text-[#101827] leading-relaxed focus:outline-none focus:border-[#35C6D9] focus:ring-2 focus:ring-[#35C6D9]/25 transition resize-y min-h-[132px]"
-              />
-
-              {draftError && (
-                <div
-                  role="alert"
-                  className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 flex items-center gap-2.5 text-sm text-red-700"
-                >
-                  <AlertCircle className="w-4 h-4 shrink-0" />
-                  <span>{draftError}</span>
-                </div>
-              )}
-
-              {/* Single Primary Customer CTA: Copy & Open Google Reviews */}
-              <a
-                href={business.googleReviewUrl || '#'}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={handleContinueToGoogleClick}
-                className="w-full min-h-[54px] px-6 py-3.5 rounded-xl bg-[#35C6D9] hover:bg-[#2bb4c6] active:scale-[0.99] text-[#101827] text-sm sm:text-base font-extrabold tracking-wide transition-all inline-flex items-center justify-center gap-2.5 shadow-sm whitespace-nowrap cursor-pointer"
+            {/* =============================================================== */}
+            {/* SHARED REVIEW DRAFT & FINAL COPY + OPEN GOOGLE ACTION           */}
+            {/* =============================================================== */}
+            {hasDraft && (
+              <div
+                ref={draftSectionRef}
+                className="pt-6 border-t border-[#629ACD]/25 space-y-5"
               >
-                <Copy className="w-4 h-4 shrink-0" />
-                <span>{copy.continueToGoogleBtn}</span>
-                <ExternalLink className="w-4 h-4 shrink-0" />
-              </a>
-
-              {/* Confirmation Message after Copy & Open */}
-              {actionState === 'copied' && (
-                <div
-                  role="status"
-                  className="rounded-xl bg-emerald-50 border border-emerald-200 p-4 space-y-2.5"
-                >
-                  <div className="flex items-start gap-2.5 text-sm font-medium text-emerald-900">
-                    <Check className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
-                    <p>{copy.copiedConfirm}</p>
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <h2 className="text-base sm:text-lg font-bold text-[#101827]">
+                      {copy.editReviewTitle}
+                    </h2>
+                    <p className="text-xs text-[#4C586B] mt-0.5">
+                      {showOptionalDetailHint ? copy.editHintOptional : copy.editHintDefault}
+                    </p>
                   </div>
-                  <p className="text-xs text-emerald-800 pl-7">
-                    {copy.didNotOpen}{' '}
-                    <a
-                      href={business.googleReviewUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-semibold underline underline-offset-2 text-[#101827]"
-                    >
-                      {copy.openGoogleLink}
-                    </a>
-                    .
-                  </p>
-                </div>
-              )}
 
-              {/* Visible Manual Copy Fallback if Clipboard Access Fails */}
-              {actionState === 'manual_fallback' && (
-                <div
-                  role="status"
-                  className="rounded-xl bg-amber-50 border border-amber-200 p-4 space-y-3"
-                >
-                  <p className="text-sm font-semibold text-amber-950">
-                    {copy.clipboardBlocked}
-                  </p>
-                  <textarea
-                    ref={fallbackTextareaRef}
-                    readOnly
-                    rows={3}
-                    value={draft}
-                    onFocus={(e) => e.currentTarget.select()}
-                    className="w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm text-[#101827] select-all"
-                  />
-                  <div className="flex flex-wrap items-center gap-3">
+                  {draftSource === 'quick' && quickExperience && (
                     <button
                       type="button"
-                      onClick={handleSelectFallbackText}
-                      className="min-h-[40px] px-3.5 py-2 rounded-lg bg-[#101827] text-white text-xs font-semibold cursor-pointer"
+                      onClick={handleCycleQuickPhrasing}
+                      className="min-h-[38px] px-3 py-1.5 rounded-xl bg-[#EFF2F1] hover:bg-[#629ACD]/15 border border-[#629ACD]/30 text-xs font-semibold text-[#101827] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
                     >
-                      {copy.selectAllBtn}
+                      <RefreshCw className="w-3.5 h-3.5 text-[#3553B8]" />
+                      {copy.rephraseBtn}
                     </button>
-                    <a
-                      href={business.googleReviewUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="min-h-[40px] px-3.5 py-2 rounded-lg bg-white border border-amber-300 text-xs font-semibold text-[#101827] inline-flex items-center gap-1.5"
+                  )}
+
+                  {draftSource === 'ai' && aiAvailable && (
+                    <button
+                      type="button"
+                      disabled={generating}
+                      onClick={() => handleGenerateAiReview(true)}
+                      className="min-h-[38px] px-3 py-1.5 rounded-xl bg-[#EFF2F1] hover:bg-[#629ACD]/15 border border-[#629ACD]/30 text-xs font-semibold text-[#101827] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-50 cursor-pointer"
                     >
-                      {copy.openGoogleBtn}
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
-                  </div>
-                  {manualCopiedHint && (
-                    <p className="text-xs text-amber-900">
-                      {copy.manualHint}
-                    </p>
+                      <RefreshCw
+                        className={`w-3.5 h-3.5 text-[#3553B8] ${generating ? 'animate-spin' : ''}`}
+                      />
+                      {generating ? copy.regeneratingBtn : copy.regenerateBtn}
+                    </button>
                   )}
                 </div>
-              )}
 
-              <p className="text-xs text-[#8793A5] text-center leading-relaxed">
-                {copy.privacyNote(business.brandName)}
-              </p>
-            </div>
-          )}
+                <textarea
+                  ref={draftTextareaRef}
+                  aria-label={copy.editReviewTitle}
+                  rows={5}
+                  value={draft}
+                  onChange={(e) => {
+                    setDraft(e.target.value);
+                    if (draftError) setDraftError('');
+                    if (actionState !== 'idle') setActionState('idle');
+                  }}
+                  className="w-full rounded-2xl border border-[#629ACD]/40 bg-white px-4 py-3.5 text-base text-[#101827] leading-relaxed focus:outline-none focus:border-[#3553B8] focus:ring-2 focus:ring-[#3553B8]/20 transition resize-y min-h-[132px]"
+                />
+
+                {draftError && (
+                  <div
+                    role="alert"
+                    className="rounded-2xl bg-red-50 border border-red-200 px-4 py-3 flex items-center gap-2.5 text-sm text-red-700"
+                  >
+                    <AlertCircle className="w-4 h-4 shrink-0" />
+                    <span>{draftError}</span>
+                  </div>
+                )}
+
+                {/* Single Primary Customer CTA: Copy & Open Google Reviews */}
+                <a
+                  href={business.googleReviewUrl || '#'}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={handleContinueToGoogleClick}
+                  className="w-full min-h-[56px] px-6 py-3.5 rounded-2xl bg-[#FFBD37] hover:bg-[#F2AF27] active:scale-[0.99] text-[#101827] text-sm sm:text-base font-extrabold tracking-wide transition-all inline-flex items-center justify-center gap-2.5 shadow-sm shadow-[#FFBD37]/30 whitespace-nowrap cursor-pointer"
+                >
+                  <Copy className="w-4 h-4 shrink-0" />
+                  <span>{copy.continueToGoogleBtn}</span>
+                  <ExternalLink className="w-4 h-4 shrink-0" />
+                </a>
+
+                {/* Confirmation Message after Copy & Open */}
+                {actionState === 'copied' && (
+                  <div
+                    role="status"
+                    className="rounded-2xl bg-[#90DEC7]/25 border border-[#90DEC7] p-4 space-y-2"
+                  >
+                    <div className="flex items-start gap-2.5 text-sm font-semibold text-[#101827]">
+                      <Check className="w-5 h-5 text-[#177861] shrink-0 mt-0.5" />
+                      <p>{copy.copiedConfirm}</p>
+                    </div>
+                    <p className="text-xs text-[#1E3A34] pl-7">
+                      {copy.didNotOpen}{' '}
+                      <a
+                        href={business.googleReviewUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-bold underline underline-offset-2 text-[#3553B8]"
+                      >
+                        {copy.openGoogleLink}
+                      </a>
+                      .
+                    </p>
+                  </div>
+                )}
+
+                {/* Visible Manual Copy Fallback if Clipboard Access Fails */}
+                {actionState === 'manual_fallback' && (
+                  <div
+                    role="status"
+                    className="rounded-2xl bg-amber-50 border border-amber-200 p-4 space-y-3"
+                  >
+                    <p className="text-sm font-semibold text-amber-950">
+                      {copy.clipboardBlocked}
+                    </p>
+                    <textarea
+                      ref={fallbackTextareaRef}
+                      readOnly
+                      rows={3}
+                      value={draft}
+                      onFocus={(e) => e.currentTarget.select()}
+                      className="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-sm text-[#101827] select-all"
+                    />
+                    <div className="flex flex-wrap items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={handleSelectFallbackText}
+                        className="min-h-[40px] px-3.5 py-2 rounded-xl bg-[#3553B8] text-white text-xs font-semibold cursor-pointer"
+                      >
+                        {copy.selectAllBtn}
+                      </button>
+                      <a
+                        href={business.googleReviewUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="min-h-[40px] px-3.5 py-2 rounded-xl bg-white border border-amber-300 text-xs font-semibold text-[#101827] inline-flex items-center gap-1.5"
+                      >
+                        {copy.openGoogleBtn}
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    </div>
+                    {manualCopiedHint && (
+                      <p className="text-xs text-amber-900">
+                        {copy.manualHint}
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                <p className="text-xs text-[#64748B] text-center leading-relaxed">
+                  {copy.privacyNote(business.brandName)}
+                </p>
+              </div>
+            )}
+          </div>
+
+          {/* Optional Business-Specific Connect With Us Section (Hidden if 0 links active) */}
+          <ConnectWithUsSection
+            businessName={business.name}
+            connectLinks={business.connectLinks}
+            language={language}
+            className="lg:col-span-5"
+          />
         </div>
-
-        {/* Optional Business-Specific Connect With Us Section (Hidden if 0 links active) */}
-        <ConnectWithUsSection
-          businessName={business.name}
-          connectLinks={business.connectLinks}
-          language={language}
-        />
       </main>
 
       {/* Quiet Brand Footer */}
-      <footer className="py-6 px-4 text-center text-xs text-[#8793A5]">
+      <footer className="relative z-10 py-6 px-4 text-center text-xs text-[#64748B]">
         <span>{business.brandName}</span>
         <span aria-hidden="true" className="mx-1.5">·</span>
         <span>{business.tagline}</span>
