@@ -290,6 +290,26 @@ export function BusinessDetailView({
                 </dd>
               </div>
               <div className="py-3 grid grid-cols-1 sm:grid-cols-3 gap-1">
+                <dt className="text-xs font-medium text-[#4C586B]">Google Maps Directions</dt>
+                <dd className="sm:col-span-2 min-w-0">
+                  {business.connectLinks?.googleMaps?.enabled && business.connectLinks.googleMaps.value ? (
+                    <a
+                      href={business.connectLinks.googleMaps.value}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-mono text-xs text-[#0E8A9B] hover:underline break-all inline-flex items-start gap-1.5"
+                    >
+                      <span>{business.connectLinks.googleMaps.value}</span>
+                      <ExternalLink className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                    </a>
+                  ) : (
+                    <span className="text-xs text-[#8793A5]">
+                      Not added (use Edit to add a Google Maps directions link)
+                    </span>
+                  )}
+                </dd>
+              </div>
+              <div className="py-3 grid grid-cols-1 sm:grid-cols-3 gap-1">
                 <dt className="text-xs font-medium text-[#4C586B]">Last Updated</dt>
                 <dd className="sm:col-span-2 text-xs text-[#4C586B]">
                   {formatDate(business.updatedAt)}

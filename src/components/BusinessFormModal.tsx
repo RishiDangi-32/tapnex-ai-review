@@ -1,9 +1,10 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
-import { CheckCircle2, ChevronDown, ChevronUp, ImagePlus, Info, Link2, Trash2, X } from 'lucide-react';
+import { CheckCircle2, ChevronDown, ChevronUp, ImagePlus, Info, Link2, MapPin, Trash2, X } from 'lucide-react';
 import {
   createDefaultConnectLinks,
   getActiveCustomerConnectLinks,
   validateConnectLinksPayload,
+  validateStandardConnectValue,
   type ConnectLinksConfig,
 } from '../../shared/connectLinks';
 import {
@@ -35,6 +36,9 @@ export function BusinessFormModal({ existing, onClose, onSaved }: BusinessFormMo
   const [category, setCategory] = useState<BusinessCategory>(existing?.category ?? 'Restaurant');
   const [description, setDescription] = useState(existing?.description ?? '');
   const [googleReviewUrl, setGoogleReviewUrl] = useState(existing?.googleReviewUrl ?? '');
+  const [directionsUrl, setDirectionsUrl] = useState(
+    existing?.connectLinks?.googleMaps?.enabled ? existing.connectLinks.googleMaps.value : ''
+  );
   const [profilePhotoUrl, setProfilePhotoUrl] = useState(existing?.profilePhotoUrl ?? '');
   const [headerPhotoUrl, setHeaderPhotoUrl] = useState(existing?.headerPhotoUrl ?? '');
   const [customKeywords, setCustomKeywords] = useState<string[]>(existing?.customKeywords ?? []);
@@ -101,7 +105,21 @@ export function BusinessFormModal({ existing, onClose, onSaved }: BusinessFormMo
       return;
     }
 
-    const connectCheck = validateConnectLinksPayload(connectLinks);
+    const directionsCheck = validateStandardConnectValue('googleMaps', directionsUrl);
+    if (!directionsCheck.valid) {
+      setError(directionsCheck.error || 'Enter a valid Google Maps Directions link.');
+      return;
+    }
+
+    const mergedConnectLinks: ConnectLinksConfig = {
+      ...connectLinks,
+      googleMaps: {
+        enabled: Boolean(directionsCheck.normalized),
+        value: directionsCheck.normalized,
+      },
+    };
+
+    const connectCheck = validateConnectLinksPayload(mergedConnectLinks);
     if (!connectCheck.valid || !connectCheck.config) {
       setConnectSectionOpen(true);
       setError(connectCheck.error || 'Please fix invalid Connect With Us links before saving.');
@@ -344,6 +362,44 @@ export function BusinessFormModal({ existing, onClose, onSaved }: BusinessFormMo
             </p>
           </div>
 
+          {/* Google Maps Directions URL */}
+          <div className="space-y-1.5">
+            <label
+              htmlFor="biz-directions-url"
+              className="flex items-center gap-1.5 text-sm font-medium text-[#101827]"
+            >
+              <MapPin className="w-4 h-4 text-[#0E8A9B] shrink-0" />
+              <span>
+                Google Maps Directions URL{' '}
+                <span className="text-xs font-normal text-[#8793A5]">(Optional)</span>
+              </span>
+            </label>
+            <input
+              id="biz-directions-url"
+              type="text"
+              inputMode="url"
+              value={directionsUrl}
+              onChange={(e) => {
+                const val = e.target.value;
+                setDirectionsUrl(val);
+                setConnectLinks((prev) => ({
+                  ...prev,
+                  googleMaps: {
+                    enabled: Boolean(val.trim()),
+                    value: val.trim(),
+                  },
+                }));
+              }}
+              placeholder="https://maps.app.goo.gl/..."
+              className="w-full min-h-[44px] rounded-lg border border-slate-300 bg-white px-3.5 py-2 font-mono text-xs sm:text-sm text-[#101827] placeholder:text-[#8793A5] focus:outline-none focus:border-[#35C6D9] focus:ring-2 focus:ring-[#35C6D9]/25"
+            />
+            <p className="text-xs text-[#4C586B]">
+              Paste a Google Maps share link (e.g.{' '}
+              <code className="font-mono">https://maps.app.goo.gl/...</code>) to show a
+              Get Directions box on the customer &amp; preview page.
+            </p>
+          </div>
+
           {/* Customer Page Profile & Header Cover Photos */}
           <div className="space-y-3 pt-3 border-t border-slate-100">
             <div>
@@ -488,7 +544,10 @@ export function BusinessFormModal({ existing, onClose, onSaved }: BusinessFormMo
                 compact
                 businessName={name}
                 connectLinks={connectLinks}
-                onChange={setConnectLinks}
+                onChange={(next) => {
+                  setConnectLinks(next);
+                  setDirectionsUrl(next.googleMaps?.enabled ? next.googleMaps.value : '');
+                }}
               />
             )}
           </div>

@@ -5,6 +5,7 @@ import { useReviewComposer } from '../hooks/useReviewComposer.js';
 import { getPageContainerVariants } from '../motion.js';
 import '../styles.css';
 import { ConnectCard } from './ConnectCard.jsx';
+import { DirectionsCard } from './DirectionsCard.jsx';
 import { Header } from './Header.jsx';
 import { Hero } from './Hero.jsx';
 import { ProfileCard } from './ProfileCard.jsx';
@@ -20,7 +21,7 @@ import { Toast } from './Toast.jsx';
  */
 export function VashtrammReviewPage({ business = null, isPreview = false } = {}) {
   const reduced = Boolean(useReducedMotion());
-  const composer = useReviewComposer({ business, isPreview, reducedMotion: reduced });
+  const composer = useReviewComposer({ business, reducedMotion: reduced });
   const [isDesktop] = useState(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
     return window.matchMedia('(min-width: 900px)').matches;
@@ -100,12 +101,20 @@ export function VashtrammReviewPage({ business = null, isPreview = false } = {})
 
             <ReviewCard composer={composer} isDesktop={isDesktop} />
 
-            <ConnectCard
-              lang={composer.lang}
-              t={composer.t}
-              businessName={composer.businessName}
-              connectLinks={composer.connectLinks}
-            />
+            <section className="vr-area-connect">
+              <DirectionsCard
+                lang={composer.lang}
+                t={composer.t}
+                directionsUrl={composer.directionsUrl}
+              />
+
+              <ConnectCard
+                lang={composer.lang}
+                t={composer.t}
+                businessName={composer.businessName}
+                connectLinks={composer.connectLinks}
+              />
+            </section>
           </div>
         </main>
 

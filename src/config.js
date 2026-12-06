@@ -1,6 +1,7 @@
 export const CONFIG = {
   businessName: 'Vashtramm',
   googleReviewUrl: 'https://search.google.com/local/writereview?placeid=ChIJa3nDf-dXeTkRuotW7YX7w08',
+  directionsUrl: 'https://maps.app.goo.gl/Kcu66DVikfdnnHzk6?g_st=ac',
   instagramUrl: 'https://www.instagram.com/vashtramm/',
   profilePhoto: '', // Optional URL to business logo photo; empty shows initial avatar fallback
   headerPhoto: '', // Optional URL to header cover banner; empty shows dark teal gradient cover

@@ -4,7 +4,7 @@ import {
   getKeywordsForBusiness,
   translateKeywordBetweenLanguages,
 } from '../../shared/constants';
-import { api, getAuthToken } from '../lib/api';
+import { api } from '../lib/api';
 import { cropImageFileToDataUrl } from '../lib/imageCrop';
 import {
   CONFIG,
@@ -73,7 +73,6 @@ export function getMoodStarCount(mood) {
 
 export function useReviewComposer({
   business = null,
-  isPreview = false,
   reducedMotion = false,
 } = {}) {
   const [lang, setLangState] = useState(readInitialLang);
@@ -118,13 +117,16 @@ export function useReviewComposer({
   const activeCategory = business ? business.category : 'Restaurant';
   const activeDescription = business ? business.description : '';
   const activeGoogleReviewUrl = business ? business.googleReviewUrl : CONFIG.googleReviewUrl;
+  const activeDirectionsUrl = business
+    ? business.connectLinks?.googleMaps?.enabled
+      ? business.connectLinks.googleMaps.value
+      : ''
+    : CONFIG.directionsUrl || '';
   const activeBrandName = business ? business.brandName : 'TAPNEXX';
   const activeTagline = business ? business.tagline : 'One Tap. Endless Possibilities.';
   const aiAvailable = Boolean(business?.aiAvailable);
 
-  const allowPhotoUpload = business
-    ? Boolean(isPreview && getAuthToken())
-    : Boolean(CONFIG.allowPhotoUpload);
+  const allowPhotoUpload = !business && Boolean(CONFIG.allowPhotoUpload);
 
   const t = useMemo(
     () =>
@@ -595,6 +597,7 @@ export function useReviewComposer({
     category: activeCategory,
     description: activeDescription,
     googleReviewUrl: activeGoogleReviewUrl,
+    directionsUrl: activeDirectionsUrl,
     brandName: activeBrandName,
     tagline: activeTagline,
     connectLinks: business ? business.connectLinks : null,
