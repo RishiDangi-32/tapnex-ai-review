@@ -127,6 +127,7 @@ export function ReviewCard({ composer, isDesktop }) {
                   <motion.div
                     key="quick-tab"
                     role="tabpanel"
+                    className="vr-tab-panel"
                     variants={getTabPanelVariants(reduced)}
                     initial="initial"
                     animate="animate"
@@ -204,6 +205,7 @@ export function ReviewCard({ composer, isDesktop }) {
                   <motion.div
                     key="write-tab"
                     role="tabpanel"
+                    className="vr-tab-panel"
                     variants={getTabPanelVariants(reduced)}
                     initial="initial"
                     animate="animate"

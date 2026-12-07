@@ -26,6 +26,9 @@
   --card-shadow: 0 16px 40px -16px rgba(0, 18, 25, 0.14), 0 2px 8px rgba(0, 18, 25, 0.05);
   --card-border: 1px solid rgba(0, 95, 115, 0.13);
   --radius-card: 20px;
+  --card-pad: 18px;
+  --stack-gap: 14px;
+  --review-gap: 16px;
 
   min-height: 100vh;
   font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
@@ -167,9 +170,15 @@
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid rgba(0, 95, 115, 0.12);
-  padding: 6px 14px;
+  padding: 8px 12px;
   display: flex;
   align-items: center;
+}
+
+@media (min-width: 480px) {
+  .vr-header {
+    padding: 8px 18px;
+  }
 }
 
 .vr-header-inner {
@@ -321,14 +330,21 @@
 .vr-page-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 20px;
+  gap: var(--stack-gap);
   align-items: start;
 }
 
 .vr-area-intro {
+  width: 100%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: var(--stack-gap);
+}
+
+.vr-area-review {
+  width: 100%;
+  min-width: 0;
 }
 
 .vr-card {
@@ -642,18 +658,23 @@
 
 /* Hero Copy */
 .vr-hero-copy {
-  padding: 2px 2px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 4px 8px 0;
 }
 
 .vr-hero-title {
   margin: 0;
-  font-size: clamp(1.8rem, 5vw, 2.65rem);
+  font-size: clamp(1.8rem, 4.6vw, 2.5rem);
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1.14;
   color: var(--ink);
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 0.25em;
 }
 
@@ -669,20 +690,21 @@
 }
 
 .vr-hero-subtitle {
-  margin: 10px 0 0;
+  margin: 10px auto 0;
   font-size: 0.95rem;
   color: var(--ink-muted);
-  max-width: 44ch;
+  max-width: 38ch;
 }
 
 /* Storefront SVG (Hidden under 900px) */
 .vr-storefront-wrap {
   display: none;
+  width: 100%;
 }
 
 .vr-storefront-svg {
   width: 100%;
-  max-width: 410px;
+  max-width: 360px;
   height: auto;
   display: block;
   margin: 0 auto;
@@ -691,13 +713,17 @@
 
 /* Directions Box & Connect Card */
 .vr-area-connect {
+  width: 100%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: var(--stack-gap);
 }
 
 .vr-directions-card {
-  padding: 20px;
+  width: 100%;
+  min-width: 0;
+  padding: var(--card-pad);
 }
 
 .vr-directions-head {
@@ -705,6 +731,10 @@
   align-items: flex-start;
   gap: 12px;
   margin-bottom: 14px;
+}
+
+.vr-directions-head .vr-connect-sub {
+  margin-bottom: 0;
 }
 
 .vr-directions-pin {
@@ -745,7 +775,9 @@
 }
 
 .vr-connect-card {
-  padding: 20px;
+  width: 100%;
+  min-width: 0;
+  padding: var(--card-pad);
 }
 
 .vr-connect-list {
@@ -849,14 +881,32 @@
 
 /* Review Card */
 .vr-review-card {
-  padding: 18px 16px 20px;
+  width: 100%;
+  min-width: 0;
+  padding: var(--card-pad) 16px 20px;
   position: relative;
 }
 
 @media (min-width: 520px) {
   .vr-review-card {
-    padding: 26px 28px 30px;
+    padding: 22px;
   }
+}
+
+.vr-tab-panel,
+.vr-tab-panel > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--review-gap);
+  min-width: 0;
+}
+
+.vr-tab-panel .vr-section-block {
+  margin-bottom: 0;
+}
+
+.vr-tab-panel .vr-cta-dock {
+  margin-top: 0;
 }
 
 /* 3-Segment Progress Bar */
@@ -1075,6 +1125,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  max-width: 100%;
 }
 
 .vr-topic-chip {
@@ -1085,6 +1136,9 @@
   font-weight: 600;
   padding: 8px 13px;
   min-height: 44px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: left;
   border-radius: 9999px;
   cursor: pointer;
   display: inline-flex;
@@ -1611,24 +1665,69 @@
 }
 
 @media (max-width: 899px) {
+  .vr-header {
+    min-height: 56px;
+    padding: 6px 12px;
+  }
+  .vr-main-wrap {
+    padding: 10px 12px 28px;
+  }
   .vr-page-grid {
-    gap: 14px;
+    gap: 12px;
   }
   .vr-area-intro {
+    gap: 10px;
+  }
+  .vr-area-connect {
     gap: 12px;
   }
   .vr-profile-cover {
-    height: 84px;
+    height: 76px;
   }
   .vr-profile-body {
     padding: 0 18px 16px;
   }
+  .vr-hero-copy {
+    padding: 0 4px;
+  }
   .vr-hero-subtitle {
-    margin-top: 6px;
-    font-size: 0.9rem;
+    margin-top: 4px;
+    font-size: 0.88rem;
+    line-height: 1.35;
+  }
+  .vr-review-card {
+    padding: 14px 16px 18px;
   }
   .vr-toast-portal {
     bottom: 88px;
+  }
+}
+
+@media (min-width: 600px) and (max-width: 899px) {
+  .vr-root {
+    --card-pad: 20px;
+    --stack-gap: 18px;
+    --review-gap: 18px;
+  }
+  .vr-header {
+    min-height: 64px;
+    padding: 8px 18px;
+  }
+  .vr-main-wrap {
+    max-width: 680px;
+    padding: 20px 18px 40px;
+  }
+  .vr-page-grid {
+    gap: var(--stack-gap);
+  }
+  .vr-area-intro {
+    gap: 16px;
+  }
+  .vr-area-connect {
+    gap: var(--stack-gap);
+  }
+  .vr-review-card {
+    padding: var(--card-pad);
   }
 }
 
@@ -1707,23 +1806,34 @@
 
 /* Desktop Two-Column Layout (>= 900px) */
 @media (min-width: 900px) {
+  .vr-root {
+    --card-pad: 20px;
+    --stack-gap: 20px;
+    --review-gap: 18px;
+  }
+
+  .vr-header {
+    padding: 8px 20px;
+  }
+
   .vr-main-wrap {
-    padding: 34px 24px 48px;
+    max-width: 1160px;
+    padding: 28px 20px 44px;
   }
 
   .vr-page-grid {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
     grid-template-rows: auto auto 1fr;
     grid-template-areas:
       "intro review"
       "connect review"
       ". review";
-    gap: 24px 36px;
+    gap: var(--stack-gap) 24px;
   }
 
   .vr-area-intro {
     grid-area: intro;
-    gap: 22px;
+    gap: var(--stack-gap);
   }
 
   .vr-area-review {
@@ -1732,14 +1842,43 @@
 
   .vr-area-connect {
     grid-area: connect;
+    gap: var(--stack-gap);
   }
 
   .vr-storefront-wrap {
     display: block;
-    padding-top: 4px;
+    padding-top: 0;
+  }
+
+  .vr-storefront-svg {
+    max-width: 330px;
   }
 
   .vr-review-card {
-    padding: 28px 30px 32px;
+    padding: var(--card-pad);
+  }
+}
+
+@media (min-width: 1080px) {
+  .vr-root {
+    --card-pad: 24px;
+    --stack-gap: 24px;
+  }
+
+  .vr-header {
+    padding: 8px 24px;
+  }
+
+  .vr-main-wrap {
+    max-width: 1168px;
+    padding: 34px 24px 48px;
+  }
+
+  .vr-page-grid {
+    gap: var(--stack-gap) 32px;
+  }
+
+  .vr-storefront-svg {
+    max-width: 360px;
   }
 }
