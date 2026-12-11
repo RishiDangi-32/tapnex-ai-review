@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { PALETTE } from '../config.js';
 import { getMoodStarCount } from '../hooks/useReviewComposer.js';
@@ -13,13 +14,59 @@ export function ReviewPreview({
   t,
   mood,
   composedText,
-  displayedText,
-  isTyping,
   rewordRotation,
   onReword,
 }) {
   const reduced = Boolean(useReducedMotion());
   const canHover = useCanHover();
+  const [displayedText, setDisplayedText] = useState(() =>
+    reduced && mood ? composedText : ''
+  );
+  const [isTyping, setIsTyping] = useState(false);
+  const typingTimerRef = useRef(null);
+
+  useEffect(() => {
+    if (typingTimerRef.current) {
+      clearTimeout(typingTimerRef.current);
+      typingTimerRef.current = null;
+    }
+
+    if (!mood || !composedText) {
+      setDisplayedText('');
+      setIsTyping(false);
+      return undefined;
+    }
+
+    if (reduced) {
+      setDisplayedText(composedText);
+      setIsTyping(false);
+      return undefined;
+    }
+
+    let cursor = 0;
+    setDisplayedText('');
+    setIsTyping(true);
+
+    function step() {
+      cursor = Math.min(composedText.length, cursor + 3);
+      setDisplayedText(composedText.slice(0, cursor));
+      if (cursor < composedText.length) {
+        typingTimerRef.current = setTimeout(step, 16);
+      } else {
+        setIsTyping(false);
+        typingTimerRef.current = null;
+      }
+    }
+
+    step();
+    return () => {
+      if (typingTimerRef.current) {
+        clearTimeout(typingTimerRef.current);
+        typingTimerRef.current = null;
+      }
+    };
+  }, [composedText, mood, reduced]);
+
   const starsCount = getMoodStarCount(mood);
   const starColor =
     mood === 'good'

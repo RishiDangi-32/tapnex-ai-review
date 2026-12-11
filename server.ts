@@ -2,6 +2,7 @@ import 'dotenv/config';
 import express from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import {
   BUSINESS_CATEGORIES,
   isReservedSlug,
@@ -49,9 +50,9 @@ import {
   getActiveDatabaseEngineLabel,
   getAllSettings,
   getBusinessById,
-  getBusinessBySlug,
   getDailyStats,
   getOverviewMetrics,
+  getPublicBusinessBySlug,
   incrementBusinessGeneration,
   incrementBusinessVisit,
   initDatabaseEngine,
@@ -249,6 +250,184 @@ function isBlockedPublicPath(decodedPath: string, isProd: boolean): boolean {
   return false;
 }
 
+const COMPRESSIBLE_TYPE_RE =
+  /^(?:text\/|application\/(?:json|javascript|ecmascript|xml|wasm)|image\/svg\+xml)/i;
+
+function gzipCompressionMiddleware(
+  req: express.Request,
+  res: express.Response,
+  next: express.NextFunction
+): void {
+  const acceptEncoding = String(req.headers['accept-encoding'] || '').toLowerCase();
+  if (
+    req.method === 'HEAD' ||
+    req.method === 'OPTIONS' ||
+    Boolean(req.headers.range) ||
+    req.path === '/api/admin/database/backup/download' ||
+    !acceptEncoding.includes('gzip')
+  ) {
+    next();
+    return;
+  }
+
+  const origWriteHead = res.writeHead.bind(res);
+  const origWrite = res.write.bind(res);
+  const origEnd = res.end.bind(res);
+
+  let decided = false;
+  let gzipStream: zlib.Gzip | null = null;
+  let endCallbacks: Array<() => void> = [];
+  let downstreamBackpressure = false;
+  let gzipBackpressure = false;
+
+  const decideAndStart = (statusCode: number) => {
+    if (decided) return;
+    decided = true;
+
+    const contentEncoding = res.getHeader('Content-Encoding');
+    const contentType = String(res.getHeader('Content-Type') || '');
+    const lowerType = contentType.toLowerCase();
+    const rawLength = res.getHeader('Content-Length');
+    const numericLength =
+      typeof rawLength === 'number'
+        ? rawLength
+        : typeof rawLength === 'string'
+          ? Number.parseInt(rawLength, 10)
+          : Number.NaN;
+
+    const shouldCompress =
+      statusCode >= 200 &&
+      statusCode < 300 &&
+      statusCode !== 204 &&
+      !contentEncoding &&
+      !lowerType.startsWith('text/event-stream') &&
+      COMPRESSIBLE_TYPE_RE.test(contentType) &&
+      (!Number.isFinite(numericLength) || numericLength >= 512);
+
+    if (!shouldCompress) return;
+
+    res.removeHeader('Content-Length');
+    res.setHeader('Content-Encoding', 'gzip');
+    res.vary('Accept-Encoding');
+
+    gzipStream = zlib.createGzip({ level: 5 });
+    gzipStream.on('data', (chunk: Buffer) => {
+      if (!origWrite(chunk) && gzipStream) {
+        downstreamBackpressure = true;
+        gzipStream.pause();
+      }
+    });
+    res.on('drain', () => {
+      if (downstreamBackpressure && gzipStream) {
+        downstreamBackpressure = false;
+        gzipStream.resume();
+      }
+    });
+    gzipStream.on('drain', () => {
+      if (gzipBackpressure) {
+        gzipBackpressure = false;
+        res.emit('drain');
+      }
+    });
+    gzipStream.on('end', () => {
+      origEnd(() => {
+        for (const cb of endCallbacks) cb();
+        endCallbacks = [];
+      });
+    });
+    gzipStream.on('error', () => {
+      gzipStream = null;
+      if (!res.writableEnded) {
+        origEnd();
+      }
+    });
+    res.on('close', () => {
+      if (gzipStream && !gzipStream.destroyed) {
+        gzipStream.destroy();
+      }
+    });
+  };
+
+  res.writeHead = function (
+    statusCode: number,
+    reasonOrHeaders?: string | NodeJS.Dict<number | string | readonly string[]>,
+    maybeHeaders?: NodeJS.Dict<number | string | readonly string[]>
+  ): express.Response {
+    const headersObj =
+      typeof reasonOrHeaders === 'object' && reasonOrHeaders !== null
+        ? reasonOrHeaders
+        : maybeHeaders;
+    if (headersObj) {
+      for (const [k, v] of Object.entries(headersObj)) {
+        if (v !== undefined) res.setHeader(k, v);
+      }
+    }
+    decideAndStart(statusCode);
+    if (typeof reasonOrHeaders === 'string') {
+      return origWriteHead(statusCode, reasonOrHeaders);
+    }
+    return origWriteHead(statusCode);
+  } as typeof res.writeHead;
+
+  res.write = function (
+    chunk: unknown,
+    encodingOrCb?: BufferEncoding | ((error: Error | null | undefined) => void),
+    cb?: (error: Error | null | undefined) => void
+  ): boolean {
+    if (!decided) {
+      res.writeHead(res.statusCode || 200);
+    }
+    if (gzipStream) {
+      const ok =
+        typeof encodingOrCb === 'function'
+          ? gzipStream.write(chunk as Buffer, encodingOrCb)
+          : encodingOrCb
+            ? gzipStream.write(chunk as Buffer, encodingOrCb, cb)
+            : gzipStream.write(chunk as Buffer);
+      if (!ok) {
+        gzipBackpressure = true;
+      }
+      return ok;
+    }
+    if (typeof encodingOrCb === 'function') {
+      return origWrite(chunk, encodingOrCb);
+    }
+    return origWrite(chunk, encodingOrCb as BufferEncoding, cb);
+  } as typeof res.write;
+
+  res.end = function (
+    chunkOrCb?: unknown,
+    encodingOrCb?: BufferEncoding | (() => void),
+    cb?: () => void
+  ): express.Response {
+    if (!decided) {
+      res.writeHead(res.statusCode || 200);
+    }
+    if (gzipStream) {
+      const finalCb =
+        typeof chunkOrCb === 'function'
+          ? (chunkOrCb as () => void)
+          : typeof encodingOrCb === 'function'
+            ? (encodingOrCb as () => void)
+            : cb;
+      if (finalCb) endCallbacks.push(finalCb);
+      if (chunkOrCb !== undefined && typeof chunkOrCb !== 'function') {
+        if (typeof encodingOrCb === 'string') {
+          gzipStream.end(chunkOrCb as Buffer, encodingOrCb);
+        } else {
+          gzipStream.end(chunkOrCb as Buffer);
+        }
+      } else {
+        gzipStream.end();
+      }
+      return res;
+    }
+    return origEnd(chunkOrCb, encodingOrCb as BufferEncoding, cb);
+  } as typeof res.end;
+
+  next();
+}
+
 async function startServer() {
   // Validate active database engine (PostgreSQL when DATABASE_URL is set, SQLite fallback otherwise)
   const activeEngine = await initDatabaseEngine();
@@ -261,6 +440,7 @@ async function startServer() {
   const trustProxyEnabled = trustProxySetting !== false;
   app.set('trust proxy', trustProxySetting);
   app.disable('x-powered-by');
+  app.use(gzipCompressionMiddleware);
   app.use(express.json({ limit: '600kb' }));
 
   // Basic security headers compatible with iframe preview
@@ -438,8 +618,11 @@ async function startServer() {
       const statusRaw = typeof req.query.status === 'string' ? req.query.status : 'all';
       const status =
         statusRaw === 'active' || statusRaw === 'inactive' ? statusRaw : 'all';
+      const includePhotos = req.query.summary !== '1';
 
-      res.json({ businesses: await listBusinesses({ search, category, status }) });
+      res.json({
+        businesses: await listBusinesses({ search, category, status, includePhotos }),
+      });
     })
   );
 
@@ -982,7 +1165,7 @@ async function startServer() {
     }
 
     const [business, settings] = await Promise.all([
-      getBusinessBySlug(slug),
+      getPublicBusinessBySlug(slug),
       getAllSettings(),
     ]);
     const brandName = settings.brandName || 'TAPNEXX';
@@ -1016,11 +1199,6 @@ async function startServer() {
       return;
     }
 
-    // Increment anonymous daily page visit unless explicitly marked as admin preview
-    if (req.query.preview !== '1') {
-      await incrementBusinessVisit(business.id);
-    }
-
     res.json({
       business: {
         id: business.id,
@@ -1040,6 +1218,22 @@ async function startServer() {
         aiAvailable: isGeminiConfigured(),
       },
     });
+
+    // Record anonymous daily page visit asynchronously so customer response is never blocked by DB write latency
+    if (req.query.preview !== '1') {
+      const businessId = business.id;
+      setImmediate(() => {
+        if (isDatabaseRestoreInProgress()) return;
+        beginDatabaseOperation();
+        void incrementBusinessVisit(businessId)
+          .catch((err) => {
+            console.error('Visit increment warning:', sanitizeErrorForLogs(err));
+          })
+          .finally(() => {
+            endDatabaseOperation();
+          });
+      });
+    }
     })
   );
 
@@ -1061,7 +1255,7 @@ async function startServer() {
       return;
     }
 
-    const business = await getBusinessBySlug(slug);
+    const business = await getPublicBusinessBySlug(slug);
     if (!business) {
       res.status(404).json({ error: 'Business not found.' });
       return;

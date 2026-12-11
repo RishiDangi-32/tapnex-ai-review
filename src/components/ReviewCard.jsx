@@ -36,8 +36,6 @@ export function ReviewCard({ composer, isDesktop }) {
     rewordRotation,
     quickError,
     composedQuickText,
-    displayedQuickText,
-    isTyping,
     writeRating,
     setWriteRating,
     writeText,
@@ -147,8 +145,6 @@ export function ReviewCard({ composer, isDesktop }) {
                       t={t}
                       mood={mood}
                       composedText={composedQuickText}
-                      displayedText={displayedQuickText}
-                      isTyping={isTyping}
                       rewordRotation={rewordRotation}
                       onReword={reword}
                     />

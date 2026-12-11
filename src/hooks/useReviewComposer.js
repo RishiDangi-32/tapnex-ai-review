@@ -83,9 +83,6 @@ export function useReviewComposer({
   const [rewordRotation, setRewordRotation] = useState(0);
   const [quickError, setQuickError] = useState('');
 
-  const [displayedQuickText, setDisplayedQuickText] = useState('');
-  const [isTyping, setIsTyping] = useState(false);
-
   const [writeRating, setWriteRating] = useState(0);
   const [writeText, setWriteText] = useState('');
   const [polishing, setPolishing] = useState(false);
@@ -111,7 +108,6 @@ export function useReviewComposer({
 
   const redirectTimerRef = useRef(null);
   const toastTimerRef = useRef(null);
-  const typingTimerRef = useRef(null);
 
   const activeBusinessName = business ? business.name : CONFIG.businessName;
   const activeCategory = business ? business.category : 'Restaurant';
@@ -210,7 +206,6 @@ export function useReviewComposer({
     return () => {
       if (redirectTimerRef.current) clearTimeout(redirectTimerRef.current);
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-      if (typingTimerRef.current) clearTimeout(typingTimerRef.current);
     };
   }, []);
 
@@ -218,49 +213,6 @@ export function useReviewComposer({
     () => composeQuickReview(mood, selectedTopics, lang, rewordIndex, activeBusinessName),
     [mood, selectedTopics, lang, rewordIndex, activeBusinessName]
   );
-
-  // Smooth typing reveal
-  useEffect(() => {
-    if (typingTimerRef.current) {
-      clearTimeout(typingTimerRef.current);
-      typingTimerRef.current = null;
-    }
-
-    if (!mood || !composedQuickText) {
-      setDisplayedQuickText('');
-      setIsTyping(false);
-      return undefined;
-    }
-
-    if (reducedMotion) {
-      setDisplayedQuickText(composedQuickText);
-      setIsTyping(false);
-      return undefined;
-    }
-
-    let cursor = 0;
-    setDisplayedQuickText('');
-    setIsTyping(true);
-
-    function step() {
-      cursor = Math.min(composedQuickText.length, cursor + 3);
-      setDisplayedQuickText(composedQuickText.slice(0, cursor));
-      if (cursor < composedQuickText.length) {
-        typingTimerRef.current = setTimeout(step, 16);
-      } else {
-        setIsTyping(false);
-        typingTimerRef.current = null;
-      }
-    }
-
-    step();
-    return () => {
-      if (typingTimerRef.current) {
-        clearTimeout(typingTimerRef.current);
-        typingTimerRef.current = null;
-      }
-    };
-  }, [composedQuickText, mood, reducedMotion]);
 
   const selectMood = useCallback((nextMood) => {
     setMood(nextMood);
@@ -616,8 +568,6 @@ export function useReviewComposer({
     rewordRotation,
     quickError,
     composedQuickText,
-    displayedQuickText,
-    isTyping,
     writeRating,
     setWriteRating,
     writeText,

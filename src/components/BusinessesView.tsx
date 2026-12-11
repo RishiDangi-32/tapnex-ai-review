@@ -48,6 +48,7 @@ export function BusinessesView({
 
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [togglingId, setTogglingId] = useState<string | null>(null);
+  const [loadingEditId, setLoadingEditId] = useState<string | null>(null);
   const [keywordTarget, setKeywordTarget] = useState<BusinessRecord | null>(null);
   const [connectTarget, setConnectTarget] = useState<BusinessRecord | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<BusinessRecord | null>(null);
@@ -62,12 +63,26 @@ export function BusinessesView({
         search: search.trim() || undefined,
         category: categoryFilter,
         status: statusFilter,
+        summary: true,
       });
       setBusinesses(res.businesses);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Unable to load businesses.');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleOpenEdit = async (biz: BusinessRecord) => {
+    setLoadingEditId(biz.id);
+    setError('');
+    try {
+      const res = await api.getBusinessDetail(biz.id);
+      onEditBusiness(res.business);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Unable to load business profile for editing.');
+    } finally {
+      setLoadingEditId(null);
     }
   };
 
@@ -356,9 +371,10 @@ export function BusinessesView({
                           </button>
                           <button
                             type="button"
-                            onClick={() => onEditBusiness(biz)}
+                            disabled={loadingEditId === biz.id}
+                            onClick={() => handleOpenEdit(biz)}
                             title="Edit Business"
-                            className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-md text-[#4C586B] hover:text-[#101827] hover:bg-slate-200/70 cursor-pointer"
+                            className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-md text-[#4C586B] hover:text-[#101827] hover:bg-slate-200/70 disabled:opacity-50 cursor-pointer"
                           >
                             <Edit3 className="w-4 h-4" />
                           </button>
@@ -473,11 +489,12 @@ export function BusinessesView({
                   </button>
                   <button
                     type="button"
-                    onClick={() => onEditBusiness(biz)}
-                    className="col-span-2 min-h-[40px] rounded-lg bg-white border border-slate-200 text-[#101827] text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer"
+                    disabled={loadingEditId === biz.id}
+                    onClick={() => handleOpenEdit(biz)}
+                    className="col-span-2 min-h-[40px] rounded-lg bg-white border border-slate-200 text-[#101827] text-xs font-medium flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
-                    Edit Business
+                    {loadingEditId === biz.id ? 'Loading Business...' : 'Edit Business'}
                   </button>
                 </div>
               </div>

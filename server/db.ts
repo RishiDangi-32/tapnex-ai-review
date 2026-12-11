@@ -299,6 +299,8 @@ export function listBusinesses(filters?: {
   search?: string;
   category?: string;
   status?: 'all' | 'active' | 'inactive';
+  limit?: number;
+  includePhotos?: boolean;
 }): BusinessRecord[] {
   const clauses: string[] = [];
   const params: Array<string | number> = [];
@@ -321,9 +323,23 @@ export function listBusinesses(filters?: {
   }
 
   const whereSql = clauses.length > 0 ? `WHERE ${clauses.join(' AND ')}` : '';
+  let limitSql = '';
+  if (typeof filters?.limit === 'number' && Number.isFinite(filters.limit) && filters.limit > 0) {
+    limitSql = 'LIMIT ?';
+    params.push(Math.floor(filters.limit));
+  }
+
+  const selectCols =
+    filters?.includePhotos === false
+      ? `b.id, b.name, b.category, b.description, b.google_review_url,
+      '' AS profile_photo_url, '' AS header_photo_url,
+      b.slug, b.custom_keywords, b.disabled_keywords, b.connect_links,
+      b.active, b.created_at, b.updated_at`
+      : 'b.*';
+
   const sql = `
     SELECT
-      b.*,
+      ${selectCols},
       COALESCE(SUM(u.page_visits), 0) AS total_visits,
       COALESCE(SUM(u.generation_count), 0) AS total_generations
     FROM businesses b
@@ -331,6 +347,7 @@ export function listBusinesses(filters?: {
     ${whereSql}
     GROUP BY b.id
     ORDER BY b.updated_at DESC
+    ${limitSql}
   `;
 
   const rows = db.prepare(sql).all(...params) as BusinessRow[];
@@ -368,6 +385,25 @@ export function getBusinessBySlug(slug: string): BusinessRecord | null {
       LEFT JOIN usage_stats u ON u.business_id = b.id
       WHERE b.slug = ?
       GROUP BY b.id
+    `
+    )
+    .get(slug.trim().toLowerCase()) as BusinessRow | undefined;
+
+  return row ? mapBusinessRow(row) : null;
+}
+
+export function getPublicBusinessBySlug(slug: string): BusinessRecord | null {
+  const row = db
+    .prepare(
+      `
+      SELECT
+        id, name, category, description, google_review_url,
+        profile_photo_url, header_photo_url, slug,
+        custom_keywords, disabled_keywords, connect_links,
+        active, created_at, updated_at
+      FROM businesses
+      WHERE slug = ?
+      LIMIT 1
     `
     )
     .get(slug.trim().toLowerCase()) as BusinessRow | undefined;
@@ -668,7 +704,7 @@ export function getOverviewMetrics() {
     )
     .get() as { total_visits: number; total_generations: number };
 
-  const recentActivity = listBusinesses().slice(0, 6);
+  const recentActivity = listBusinesses({ limit: 6, includePhotos: false });
 
   return {
     totals: {

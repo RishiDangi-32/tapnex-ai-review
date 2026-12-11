@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'framer-motion';
 import { navigate } from '../lib/router';
 import { useReviewComposer } from '../hooks/useReviewComposer.js';
@@ -22,10 +22,19 @@ import { Toast } from './Toast.jsx';
 export function VashtrammReviewPage({ business = null, isPreview = false } = {}) {
   const reduced = Boolean(useReducedMotion());
   const composer = useReviewComposer({ business, reducedMotion: reduced });
-  const [isDesktop] = useState(() => {
+  const [isDesktop, setIsDesktop] = useState(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
     return window.matchMedia('(min-width: 900px)').matches;
   });
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia('(min-width: 900px)');
+    const sync = () => setIsDesktop(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -93,10 +102,12 @@ export function VashtrammReviewPage({ business = null, isPreview = false } = {})
 
               <Hero lang={composer.lang} t={composer.t} />
 
-              <Storefront
-                activeStars={composer.activeStars}
-                category={composer.category}
-              />
+              {isDesktop && (
+                <Storefront
+                  activeStars={composer.activeStars}
+                  category={composer.category}
+                />
+              )}
             </section>
 
             <ReviewCard composer={composer} isDesktop={isDesktop} />

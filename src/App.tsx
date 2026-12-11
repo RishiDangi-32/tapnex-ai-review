@@ -72,6 +72,12 @@ export default function App() {
   const isCustomerRoute = route.type === 'customer' || route.type === 'vashtramm';
 
   useEffect(() => {
+    if (route.type === 'customer') {
+      void import('./components/VashtrammReviewPage.jsx');
+    }
+  }, [route.type]);
+
+  useEffect(() => {
     setOnUnauthorized(() => {
       setAdmin(null);
       setAuthToken(null);

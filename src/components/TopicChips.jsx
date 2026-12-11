@@ -36,7 +36,6 @@ export function TopicChips({ t, mood, topics = [], selectedTopics, onToggleTopic
             <motion.button
               key={topicLabel}
               type="button"
-              layout={!reduced}
               disabled={!unlocked}
               className="vr-topic-chip"
               aria-pressed={isSelected}

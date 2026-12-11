@@ -475,6 +475,7 @@ export async function listBusinesses(filters?: {
   category?: string;
   status?: 'all' | 'active' | 'inactive';
   limit?: number;
+  includePhotos?: boolean;
 }): Promise<BusinessRecord[]> {
   const clauses: string[] = [];
   const params: Array<string | number | boolean> = [];
@@ -506,6 +507,11 @@ export async function listBusinesses(filters?: {
     limitSql = `LIMIT $${params.length}`;
   }
 
+  const photoSelect =
+    filters?.includePhotos === false
+      ? `'' AS profile_photo_url,\n      '' AS header_photo_url,`
+      : `b.profile_photo_url,\n      b.header_photo_url,`;
+
   const sql = `
     SELECT
       b.id,
@@ -513,8 +519,7 @@ export async function listBusinesses(filters?: {
       b.category,
       b.description,
       b.google_review_url,
-      b.profile_photo_url,
-      b.header_photo_url,
+      ${photoSelect}
       b.slug,
       b.custom_keywords,
       b.disabled_keywords,
@@ -591,6 +596,34 @@ export async function getBusinessBySlug(slug: string): Promise<BusinessRecord | 
     LEFT JOIN public.usage_stats u ON u.business_id = b.id
     WHERE LOWER(b.slug) = LOWER($1)
     GROUP BY b.id
+    `,
+    [slug.trim().toLowerCase()]
+  );
+
+  return rows[0] ? mapBusinessRow(rows[0]) : null;
+}
+
+export async function getPublicBusinessBySlug(slug: string): Promise<BusinessRecord | null> {
+  const { rows } = await getPostgresPool().query<PgBusinessRow>(
+    `
+    SELECT
+      id,
+      name,
+      category,
+      description,
+      google_review_url,
+      profile_photo_url,
+      header_photo_url,
+      slug,
+      custom_keywords,
+      disabled_keywords,
+      connect_links,
+      active,
+      created_at,
+      updated_at
+    FROM public.businesses
+    WHERE LOWER(slug) = LOWER($1)
+    LIMIT 1
     `,
     [slug.trim().toLowerCase()]
   );
@@ -902,7 +935,7 @@ export async function getOverviewMetrics() {
       `
     ),
     getDailyStats(14),
-    listBusinesses({ limit: 6 }),
+    listBusinesses({ limit: 6, includePhotos: false }),
   ]);
 
   const bizCounts = bizRes.rows[0];

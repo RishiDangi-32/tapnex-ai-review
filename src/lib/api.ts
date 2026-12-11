@@ -204,6 +204,45 @@ export interface AuthStatusResponse {
   admin: { email: string; role: string } | null;
 }
 
+const PREFETCH_TTL_MS = 3_000;
+const publicBusinessPrefetchCache = new Map<
+  string,
+  { promise: Promise<{ business: PublicBusinessData }>; createdAt: number }
+>();
+
+function fetchPublicBusinessNetwork(
+  slug: string,
+  preview = false
+): Promise<{ business: PublicBusinessData }> {
+  const qs = preview ? '?preview=1' : '';
+  return requestJson(`/api/public/business/${encodeURIComponent(slug)}${qs}`, {
+    timeoutMs: DEFAULT_API_TIMEOUT_MS,
+    timeoutMessage:
+      'This page is taking longer than expected to load. Please check your connection and tap Try Again.',
+  });
+}
+
+export function prefetchPublicBusiness(
+  slug: string,
+  preview = false
+): Promise<{ business: PublicBusinessData }> {
+  const normalized = slug.trim().toLowerCase();
+  const key = `${normalized}:${preview ? '1' : '0'}`;
+  const now = Date.now();
+  const cached = publicBusinessPrefetchCache.get(key);
+  if (cached && now - cached.createdAt < PREFETCH_TTL_MS) {
+    return cached.promise;
+  }
+
+  const promise = fetchPublicBusinessNetwork(normalized, preview).catch((err) => {
+    publicBusinessPrefetchCache.delete(key);
+    throw err;
+  });
+
+  publicBusinessPrefetchCache.set(key, { promise, createdAt: now });
+  return promise;
+}
+
 export const api = {
   // Auth
   async getAuthStatus(): Promise<AuthStatusResponse> {
@@ -256,11 +295,13 @@ export const api = {
     search?: string;
     category?: string;
     status?: 'all' | 'active' | 'inactive';
+    summary?: boolean;
   }): Promise<{ businesses: BusinessRecord[] }> {
     const query = new URLSearchParams();
     if (params?.search) query.set('search', params.search);
     if (params?.category && params.category !== 'All') query.set('category', params.category);
     if (params?.status && params.status !== 'all') query.set('status', params.status);
+    if (params?.summary) query.set('summary', '1');
     const qs = query.toString();
     return requestJson(`/api/admin/businesses${qs ? `?${qs}` : ''}`, { auth: true });
   },
@@ -398,14 +439,21 @@ export const api = {
   // Public Customer API
   getPublicBusiness(
     slug: string,
-    preview = false
+    preview = false,
+    forceRefresh = false
   ): Promise<{ business: PublicBusinessData }> {
-    const qs = preview ? '?preview=1' : '';
-    return requestJson(`/api/public/business/${encodeURIComponent(slug)}${qs}`, {
-      timeoutMs: DEFAULT_API_TIMEOUT_MS,
-      timeoutMessage:
-        'This page is taking longer than expected to load. Please check your connection and tap Try Again.',
-    });
+    const normalized = slug.trim().toLowerCase();
+    const key = `${normalized}:${preview ? '1' : '0'}`;
+    if (forceRefresh) {
+      publicBusinessPrefetchCache.delete(key);
+      return fetchPublicBusinessNetwork(normalized, preview);
+    }
+    const cached = publicBusinessPrefetchCache.get(key);
+    if (cached && Date.now() - cached.createdAt < PREFETCH_TTL_MS) {
+      publicBusinessPrefetchCache.delete(key);
+      return cached.promise;
+    }
+    return fetchPublicBusinessNetwork(normalized, preview);
   },
 
   generateReview(payload: {

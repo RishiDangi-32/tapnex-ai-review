@@ -28,7 +28,7 @@ export function CustomerReviewPage({ slug, isPreview = false }: CustomerReviewPa
     setLoadError('');
 
     api
-      .getPublicBusiness(slug, isPreview)
+      .getPublicBusiness(slug, isPreview, retryCounter > 0)
       .then((res) => {
         if (cancelled) return;
         setBusiness(res.business);

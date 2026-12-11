@@ -32,6 +32,28 @@ type SqliteBackupModule = typeof import('./backup.ts');
 let sqliteDbModule: SqliteDbModule | null = null;
 let sqliteBackupModule: SqliteBackupModule | null = null;
 
+const PUBLIC_BUSINESS_CACHE_TTL_MS = 15_000;
+const PUBLIC_BUSINESS_CACHE_MAX_SIZE = 500;
+const SETTINGS_CACHE_TTL_MS = 60_000;
+
+const publicBusinessCache = new Map<
+  string,
+  { value: BusinessRecord | null; expiresAt: number }
+>();
+let settingsCache: { value: Record<string, string>; expiresAt: number } | null = null;
+
+export function invalidatePublicBusinessCache(slug?: string): void {
+  if (slug) {
+    publicBusinessCache.delete(slug.trim().toLowerCase());
+    return;
+  }
+  publicBusinessCache.clear();
+}
+
+export function invalidateSettingsCache(): void {
+  settingsCache = null;
+}
+
 export function hasDatabaseUrlEnv(): boolean {
   return Boolean(process.env.DATABASE_URL && process.env.DATABASE_URL.trim().length > 0);
 }
@@ -195,6 +217,8 @@ export async function listBusinesses(filters?: {
   search?: string;
   category?: string;
   status?: 'all' | 'active' | 'inactive';
+  limit?: number;
+  includePhotos?: boolean;
 }): Promise<BusinessRecord[]> {
   if (isPostgresActive()) {
     return pgDb.listBusinesses(filters);
@@ -219,6 +243,28 @@ export async function getBusinessBySlug(slug: string): Promise<BusinessRecord | 
   return sqlite.getBusinessBySlug(slug);
 }
 
+export async function getPublicBusinessBySlug(slug: string): Promise<BusinessRecord | null> {
+  const normalized = slug.trim().toLowerCase();
+  const now = Date.now();
+  const cached = publicBusinessCache.get(normalized);
+  if (cached && cached.expiresAt > now) {
+    return cached.value;
+  }
+
+  const record = isPostgresActive()
+    ? await pgDb.getPublicBusinessBySlug(normalized)
+    : (await loadSqliteDb()).getPublicBusinessBySlug(normalized);
+
+  if (publicBusinessCache.size >= PUBLIC_BUSINESS_CACHE_MAX_SIZE) {
+    publicBusinessCache.clear();
+  }
+  publicBusinessCache.set(normalized, {
+    value: record,
+    expiresAt: now + PUBLIC_BUSINESS_CACHE_TTL_MS,
+  });
+  return record;
+}
+
 export async function createBusiness(input: {
   name: string;
   category: BusinessCategory;
@@ -232,11 +278,11 @@ export async function createBusiness(input: {
   connectLinks?: ConnectLinksConfig;
   active: boolean;
 }): Promise<BusinessRecord> {
-  if (isPostgresActive()) {
-    return pgDb.createBusiness(input);
-  }
-  const sqlite = await loadSqliteDb();
-  return sqlite.createBusiness(input);
+  const created = isPostgresActive()
+    ? await pgDb.createBusiness(input)
+    : (await loadSqliteDb()).createBusiness(input);
+  invalidatePublicBusinessCache(created.slug);
+  return created;
 }
 
 export async function updateBusiness(
@@ -254,30 +300,36 @@ export async function updateBusiness(
     active?: boolean;
   }
 ): Promise<BusinessRecord | null> {
-  if (isPostgresActive()) {
-    return pgDb.updateBusiness(id, input);
+  const updated = isPostgresActive()
+    ? await pgDb.updateBusiness(id, input)
+    : (await loadSqliteDb()).updateBusiness(id, input);
+  if (updated) {
+    invalidatePublicBusinessCache(updated.slug);
+  } else {
+    invalidatePublicBusinessCache();
   }
-  const sqlite = await loadSqliteDb();
-  return sqlite.updateBusiness(id, input);
+  return updated;
 }
 
 export async function updateBusinessSlug(
   id: string,
   nextSlug: string
 ): Promise<BusinessRecord | null> {
-  if (isPostgresActive()) {
-    return pgDb.updateBusinessSlug(id, nextSlug);
-  }
-  const sqlite = await loadSqliteDb();
-  return sqlite.updateBusinessSlug(id, nextSlug);
+  const updated = isPostgresActive()
+    ? await pgDb.updateBusinessSlug(id, nextSlug)
+    : (await loadSqliteDb()).updateBusinessSlug(id, nextSlug);
+  invalidatePublicBusinessCache();
+  return updated;
 }
 
 export async function deleteBusiness(id: string): Promise<boolean> {
-  if (isPostgresActive()) {
-    return pgDb.deleteBusiness(id);
+  const deleted = isPostgresActive()
+    ? await pgDb.deleteBusiness(id)
+    : (await loadSqliteDb()).deleteBusiness(id);
+  if (deleted) {
+    invalidatePublicBusinessCache();
   }
-  const sqlite = await loadSqliteDb();
-  return sqlite.deleteBusiness(id);
+  return deleted;
 }
 
 export async function deleteBusinessWithSlugConfirmation(
@@ -286,11 +338,13 @@ export async function deleteBusinessWithSlugConfirmation(
 ): Promise<
   { ok: true; deletedSlug: string } | { ok: false; reason: 'not_found' | 'slug_mismatch' }
 > {
-  if (isPostgresActive()) {
-    return pgDb.deleteBusinessWithSlugConfirmation(id, confirmSlug);
+  const res = isPostgresActive()
+    ? await pgDb.deleteBusinessWithSlugConfirmation(id, confirmSlug)
+    : (await loadSqliteDb()).deleteBusinessWithSlugConfirmation(id, confirmSlug);
+  if (res.ok) {
+    invalidatePublicBusinessCache(res.deletedSlug);
   }
-  const sqlite = await loadSqliteDb();
-  return sqlite.deleteBusinessWithSlugConfirmation(id, confirmSlug);
+  return res;
 }
 
 // =============================================================================
@@ -336,20 +390,30 @@ export async function getOverviewMetrics() {
 // =============================================================================
 
 export async function getAllSettings(): Promise<Record<string, string>> {
-  if (isPostgresActive()) {
-    return pgDb.getAllSettings();
+  const now = Date.now();
+  if (settingsCache && settingsCache.expiresAt > now) {
+    return settingsCache.value;
   }
-  const sqlite = await loadSqliteDb();
-  return sqlite.getAllSettings();
+
+  const value = isPostgresActive()
+    ? await pgDb.getAllSettings()
+    : (await loadSqliteDb()).getAllSettings();
+
+  settingsCache = {
+    value,
+    expiresAt: now + SETTINGS_CACHE_TTL_MS,
+  };
+  return value;
 }
 
 export async function saveSettings(updates: Record<string, string>): Promise<void> {
   if (isPostgresActive()) {
     await pgDb.saveSettings(updates);
-    return;
+  } else {
+    const sqlite = await loadSqliteDb();
+    sqlite.saveSettings(updates);
   }
-  const sqlite = await loadSqliteDb();
-  sqlite.saveSettings(updates);
+  invalidateSettingsCache();
 }
 
 // =============================================================================
@@ -615,7 +679,12 @@ export async function restoreLocalSqliteBackup(backupFilename: string) {
     };
   }
   const backup = await loadSqliteBackup();
-  return backup.restoreDatabaseFromBackup(backupFilename);
+  const result = await backup.restoreDatabaseFromBackup(backupFilename);
+  if (result.ok) {
+    invalidatePublicBusinessCache();
+    invalidateSettingsCache();
+  }
+  return result;
 }
 
 // =============================================================================
